@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Management System</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-shell">
+        <header class="topbar">
+            <div class="brand">
+                <div class="brand-mark" aria-hidden="true">+</div>
+                <div>
+                    <h1 class="brand-title">CarePortal HMS</h1>
+                    <p class="brand-subtitle">Hospital Management &amp; Appointment System</p>
+                </div>
+            </div>
+            <div id="topbar-user" class="topbar-user hidden">
+                <span id="topbar-role-badge" class="badge"></span>
+                <span id="topbar-username" class="topbar-name"></span>
+                <button id="btn-logout" type="button" class="btn btn-outline btn-sm">Logout</button>
+            </div>
+        </header>
+
+        <main class="main-container">
+            <div id="global-alert" class="alert hidden" role="alert"></div>
+
+            <!-- 1. Main Landing / Sign Page -->
+            <section id="view-landing" class="view">
+                <div class="hero-card">
+                    <span class="eyebrow">Welcome</span>
+                    <h2>Hospital Management System</h2>
+                    <p class="hero-copy">
+                        Manage doctors, publish 15-minute appointment schedules, and book specialist consultations seamlessly.
+                    </p>
+                    <div class="landing-actions">
+                        <button id="btn-go-admin-login" type="button" class="btn btn-primary btn-lg">
+                            Admin Login
+                        </button>
+                        <button id="btn-go-user-login" type="button" class="btn btn-secondary btn-lg">
+                            Patient &amp; Doctor Login
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. Admin Login View (No Registration Allowed) -->
+            <section id="view-admin-login" class="view hidden">
+                <div class="auth-card">
+                    <button type="button" class="btn-back" data-nav="landing">&larr; Back to Home</button>
+                    <h2>Admin Login</h2>
+                    <p class="card-subtitle">Sign in with your administrator credentials to manage doctors.</p>
+                    <div id="admin-login-alert" class="alert hidden" role="alert"></div>
+                    <form id="form-admin-login" novalidate>
+                        <div class="form-group">
+                            <label for="admin-login-name">Admin Name</label>
+                            <input id="admin-login-name" type="text" placeholder="Enter Admin Name" autocomplete="username" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="admin-login-password">Password</label>
+                            <input id="admin-login-password" type="password" placeholder="Enter Password" autocomplete="current-password" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-full">Login</button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- 3. Unified Patient & Doctor Login + Patient Sign Up View -->
+            <section id="view-user-auth" class="view hidden">
+                <div class="auth-card">
+                    <button type="button" class="btn-back" data-nav="landing">&larr; Back to Home</button>
+
+                    <div class="tabs" role="tablist">
+                        <button id="tab-user-login" type="button" class="tab-btn active" role="tab" aria-selected="true">
+                            Patient &amp; Doctor Login
+                        </button>
+                        <button id="tab-patient-signup" type="button" class="tab-btn" role="tab" aria-selected="false">
+                            Patient Sign Up
+                        </button>
+                    </div>
+
+                    <div id="user-auth-alert" class="alert hidden" role="alert"></div>
+
+                    <!-- Unified Patient / Doctor Login Form -->
+                    <form id="form-user-login" novalidate>
+                        <p class="card-subtitle">Log in with your Name and Password. You will be routed automatically to your Patient or Doctor dashboard.</p>
+                        <div class="form-group">
+                            <label for="user-login-name">Name</label>
+                            <input id="user-login-name" type="text" placeholder="Enter your Name" autocomplete="username" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="user-login-password">Password</label>
+                            <input id="user-login-password" type="password" placeholder="Enter your Password" autocomplete="current-password" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-full">Login</button>
+                    </form>
+
+                    <!-- Patient Sign Up Form (Exactly 4 Fields) -->
+                    <form id="form-patient-signup" class="hidden" novalidate>
+                        <p class="card-subtitle">Create a new patient account to browse specialists and book appointments.</p>
+                        <div class="form-group">
+                            <label for="signup-name">User Name</label>
+                            <input id="signup-name" type="text" placeholder="Choose a User Name" autocomplete="name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="signup-gmail">Gmail</label>
+                            <input id="signup-gmail" type="email" placeholder="example@gmail.com" autocomplete="email" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="signup-password">Password</label>
+                            <input id="signup-password" type="password" placeholder="Create Password" autocomplete="new-password" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="signup-confirm-password">Confirm Password</label>
+                            <input id="signup-confirm-password" type="password" placeholder="Re-enter Password" autocomplete="new-password" required>
+                        </div>
+                        <button type="submit" class="btn btn-secondary btn-full">Sign Up</button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- 4. Admin Dashboard -->
+            <section id="view-admin-dashboard" class="view hidden">
+                <div class="dashboard-header">
+                    <div>
+                        <h2>Admin Dashboard</h2>
+                        <p class="card-subtitle">Add new doctors with their specialties or remove existing doctors.</p>
+                    </div>
+                </div>
+
+                <div class="dashboard-grid">
+                    <div class="panel">
+                        <h3>Add Doctors</h3>
+                        <div id="admin-doctor-alert" class="alert hidden" role="alert"></div>
+                        <form id="form-add-doctor" novalidate>
+                            <div class="form-group">
+                                <label for="doc-name">Doctor Name</label>
+                                <input id="doc-name" type="text" placeholder="e.g. Dr. Ananya Rao" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="doc-gmail">Gmail</label>
+                                <input id="doc-gmail" type="email" placeholder="doctor@gmail.com" required>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="doc-password">Password</label>
+                                    <input id="doc-password" type="password" placeholder="Enter Password" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="doc-confirm-password">Confirm Password</label>
+                                    <input id="doc-confirm-password" type="password" placeholder="Confirm Password" required>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="doc-specialization">Expertise / Specialization</label>
+                                <input id="doc-specialization" type="text" list="specialization-suggestions" placeholder="e.g. Skin, Heart, Liver, Eyes" required>
+                                <datalist id="specialization-suggestions">
+                                    <option value="Skin"></option>
+                                    <option value="Heart"></option>
+                                    <option value="Liver"></option>
+                                    <option value="Eyes"></option>
+                                    <option value="Neurology"></option>
+                                    <option value="Orthopedics"></option>
+                                    <option value="Pediatrics"></option>
+                                    <option value="General Medicine"></option>
+                                </datalist>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-full">Add Doctor</button>
+                        </form>
+                    </div>
+
+                    <div class="panel">
+                        <div class="panel-header">
+                            <h3>Registered Doctors</h3>
+                            <span id="doctor-count-pill" class="count-pill">0 Doctors</span>
+                        </div>
+                        <div id="admin-doctors-empty" class="empty-state hidden">
+                            No doctors added yet. Use the Add Doctors form to register specialists.
+                        </div>
+                        <div class="table-wrap">
+                            <table id="admin-doctors-table" class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Doctor Name</th>
+                                        <th>Gmail</th>
+                                        <th>Specialization</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-doctors-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 5. Doctor Dashboard -->
+            <section id="view-doctor-dashboard" class="view hidden">
+                <div class="dashboard-header">
+                    <div>
+                        <h2 id="doctor-welcome">Doctor Dashboard</h2>
+                        <p id="doctor-specialty-subtitle" class="card-subtitle"></p>
+                    </div>
+                </div>
+
+                <div class="dashboard-grid">
+                    <div class="panel">
+                        <h3>Publish Available Slot</h3>
+                        <div id="doctor-slot-alert" class="alert hidden" role="alert"></div>
+                        <form id="form-doctor-slot" novalidate>
+                            <div class="form-group">
+                                <label for="doctor-slot-date">Select Date (Day / Month / Year)</label>
+                                <input id="doctor-slot-date" type="date" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="doctor-time-slot">15-Minute Time Slot (9:00 AM - 6:00 PM)</label>
+                                <select id="doctor-time-slot" required></select>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-full">Publish Slot</button>
+                        </form>
+                    </div>
+
+                    <div class="panel">
+                        <div class="panel-header">
+                            <h3>My Published Slots</h3>
+                            <span id="doctor-slot-count" class="count-pill">0 Slots</span>
+                        </div>
+                        <div id="doctor-slots-empty" class="empty-state hidden">
+                            You have not published any slots yet. Select a date and 15-minute slot to publish availability.
+                        </div>
+                        <div class="table-wrap">
+                            <table id="doctor-slots-table" class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Time Slot</th>
+                                        <th>Status</th>
+                                        <th>Patient</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="doctor-slots-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 6. Patient Dashboard -->
+            <section id="view-patient-dashboard" class="view hidden">
+                <div class="dashboard-header">
+                    <div>
+                        <h2 id="patient-welcome">Patient Dashboard</h2>
+                        <p class="card-subtitle">Choose a specialist type, then pick an available date and 15-minute time slot.</p>
+                    </div>
+                </div>
+
+                <div class="dashboard-grid">
+                    <div class="panel">
+                        <h3>Book an Appointment</h3>
+                        <div id="patient-booking-alert" class="alert hidden" role="alert"></div>
+                        <form id="form-patient-book" novalidate>
+                            <div class="form-group">
+                                <label for="patient-specialization">1. Select Specialist Type</label>
+                                <select id="patient-specialization" required>
+                                    <option value="">-- Select Specialist --</option>
+                                </select>
+                                <small id="patient-spec-hint" class="field-hint"></small>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="patient-slot-date">2. Select Available Date (Day / Month / Year)</label>
+                                <select id="patient-slot-date" disabled required>
+                                    <option value="">-- Select Date --</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="patient-time-slot">3. Select 15-Minute Time Slot</label>
+                                <select id="patient-time-slot" disabled required>
+                                    <option value="">-- Select Time Slot --</option>
+                                </select>
+                            </div>
+
+                            <div id="selected-slot-preview" class="slot-preview hidden"></div>
+
+                            <button id="btn-book-slot" type="submit" class="btn btn-primary btn-full" disabled>
+                                Book Appointment
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="panel">
+                        <div class="panel-header">
+                            <h3>My Booked Appointments</h3>
+                            <span id="patient-booking-count" class="count-pill">0 Booked</span>
+                        </div>
+                        <div id="patient-bookings-empty" class="empty-state hidden">
+                            No appointments booked yet. Select a specialist and available slot to book.
+                        </div>
+                        <div class="table-wrap">
+                            <table id="patient-bookings-table" class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Doctor</th>
+                                        <th>Specialist</th>
+                                        <th>Date</th>
+                                        <th>Time Slot</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="patient-bookings-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
