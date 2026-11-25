@@ -1,0 +1,26 @@
+# Gradle build & wrapper cache
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# IDE files
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.classpath
+.project
+bin/
+
+# Local SQLite database runtime files & logs
+*.db
+*.db-shm
+*.db-wal
+*.db-journal
+*.log
+
+# OS temporary files
+.DS_Store
+Thumbs.db
