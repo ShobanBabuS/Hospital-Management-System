@@ -29,4 +29,11 @@ public interface AppointmentSlotRepository extends JpaRepository<AppointmentSlot
     @Modifying
     @Query("UPDATE AppointmentSlot s SET s.booked = true, s.bookedByPatient = :patient, s.bookedAt = :bookedAt WHERE s.id = :slotId AND s.booked = false")
     int bookSlotAtomically(@Param("slotId") Long slotId, @Param("patient") Patient patient, @Param("bookedAt") LocalDateTime bookedAt);
+
+    long countByBookedFalse();
+
+    long countByBookedTrue();
+
+    @Query("SELECT s.doctor.id, COUNT(s) FROM AppointmentSlot s GROUP BY s.doctor.id")
+    List<Object[]> countSlotsByDoctor();
 }

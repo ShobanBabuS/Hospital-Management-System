@@ -1,6 +1,7 @@
 package com.hospital.service;
 
 import com.hospital.dto.Dtos.AddDoctorRequest;
+import com.hospital.dto.Dtos.AdminStatsDto;
 import com.hospital.dto.Dtos.DoctorDto;
 import com.hospital.entity.Doctor;
 import com.hospital.exception.ApiException;
@@ -12,7 +13,9 @@ import com.hospital.util.PasswordUtil;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.regex.Pattern;
 
 @Service
@@ -42,6 +45,27 @@ public class AdminService {
         return doctorRepository.findAllByOrderByIdDesc().stream()
                 .map(d -> new DoctorDto(d.getId(), d.getName(), d.getGmail(), d.getSpecialization()))
                 .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public AdminStatsDto getStats() {
+        long totalDoctors = doctorRepository.count();
+        List<String> departments = doctorRepository.findDistinctSpecializations();
+        long availableSlots = slotRepository.countByBookedFalse();
+        long bookedSlots = slotRepository.countByBookedTrue();
+        Map<Long, Long> doctorSlotCounts = new HashMap<>();
+        for (Object[] row : slotRepository.countSlotsByDoctor()) {
+            doctorSlotCounts.put((Long) row[0], (Long) row[1]);
+        }
+        return new AdminStatsDto(
+                totalDoctors,
+                departments.size(),
+                departments,
+                availableSlots + bookedSlots,
+                availableSlots,
+                bookedSlots,
+                doctorSlotCounts
+        );
     }
 
     @Transactional

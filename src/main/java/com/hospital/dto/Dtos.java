@@ -1,6 +1,7 @@
 package com.hospital.dto;
 
 import java.util.List;
+import java.util.Map;
 
 public final class Dtos {
 
@@ -75,6 +76,24 @@ public final class Dtos {
             String specialization,
             String slotDate,
             String timeSlot
+    ) {
+    }
+
+    public record AdminStatsDto(
+            long totalDoctors,
+            long totalDepartments,
+            List<String> departments,
+            long totalSlots,
+            long availableSlots,
+            long bookedSlots,
+            Map<Long, Long> doctorSlotCounts
+    ) {
+    }
+
+    public record PublicStatsDto(
+            long totalDoctors,
+            long totalDepartments,
+            long availableSlots
     ) {
     }
 }

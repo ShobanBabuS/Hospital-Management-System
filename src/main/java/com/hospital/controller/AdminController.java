@@ -1,6 +1,7 @@
 package com.hospital.controller;
 
 import com.hospital.dto.Dtos.AddDoctorRequest;
+import com.hospital.dto.Dtos.AdminStatsDto;
 import com.hospital.dto.Dtos.DoctorDto;
 import com.hospital.service.AdminService;
 import com.hospital.service.AuthService;
@@ -36,6 +37,15 @@ public class AdminController {
     ) {
         authService.requireRole(authHeader, tokenHeader, "ADMIN");
         return adminService.listDoctors();
+    }
+
+    @GetMapping("/stats")
+    public AdminStatsDto getStats(
+            @RequestHeader(value = "Authorization", required = false) String authHeader,
+            @RequestHeader(value = "X-Auth-Token", required = false) String tokenHeader
+    ) {
+        authService.requireRole(authHeader, tokenHeader, "ADMIN");
+        return adminService.getStats();
     }
 
     @PostMapping("/doctors")
