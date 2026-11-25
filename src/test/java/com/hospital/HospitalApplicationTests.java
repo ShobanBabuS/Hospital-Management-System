@@ -73,10 +73,14 @@ class HospitalApplicationTests {
 
     @Test
     void fullEndToEndHospitalWorkflow() throws Exception {
-        // 1. Landing page served from static resources
+        // 1. Landing page served from static resources and public stats API
         HttpResponse<String> landing = get("/", null);
         assertThat(landing.statusCode()).isEqualTo(200);
         assertThat(landing.body()).contains("Admin Login").contains("Patient &amp; Doctor Login");
+
+        HttpResponse<String> pubStats = get("/api/public/stats", null);
+        assertThat(pubStats.statusCode()).isEqualTo(200);
+        assertThat(objectMapper.readTree(pubStats.body()).get("totalDoctors").asInt()).isEqualTo(0);
 
         // 2. Admin login validation
         HttpResponse<String> badAdmin = post("/api/auth/admin/login",
@@ -251,7 +255,11 @@ class HospitalApplicationTests {
         assertThat(docSlots.get(0).get("bookedByPatientName").asString()).isEqualTo("Rohan");
         assertThat(docSlots.get(1).get("booked").asBoolean()).isFalse();
 
-        // 8. Admin removes Liver doctor -> removes doctor & slots and updates patient specializations
+        // 8. Admin stats and removing Liver doctor -> removes doctor & slots and updates patient specializations
+        HttpResponse<String> adminStatsRes = get("/api/admin/stats", adminToken);
+        assertThat(adminStatsRes.statusCode()).isEqualTo(200);
+        assertThat(objectMapper.readTree(adminStatsRes.body()).get("totalDoctors").asInt()).isEqualTo(3);
+
         HttpResponse<String> removeDocRes = delete("/api/admin/doctors/" + liverDoctorId, adminToken);
         assertThat(removeDocRes.statusCode()).isEqualTo(200);
 
