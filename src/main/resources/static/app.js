@@ -1,7 +1,13 @@
 (() => {
     const TOKEN_KEY = "hms_auth_token";
-
     const DEFAULT_TIME_SLOTS = buildDefaultTimeSlots();
+
+    let currentSession = null;
+    let adminDoctorsCache = [];
+    let adminStatsCache = null;
+    let activeSpecialtyFilter = "";
+    let doctorSlotsCache = [];
+    let activeDoctorFilter = "all";
     let cachedAvailableSlots = [];
 
     const views = {
@@ -13,10 +19,18 @@
         patientDashboard: document.getElementById("view-patient-dashboard"),
     };
 
-    const topbarUser = document.getElementById("topbar-user");
-    const topbarRoleBadge = document.getElementById("topbar-role-badge");
-    const topbarUsername = document.getElementById("topbar-username");
-    const globalAlert = document.getElementById("global-alert");
+    const workspaceShell = document.getElementById("workspace-shell");
+    const landingNav = document.getElementById("landing-nav");
+    const headerUserBlock = document.getElementById("header-user-block");
+    const headerGuestAvatar = document.getElementById("header-guest-avatar");
+    const headerUserName = document.getElementById("header-user-name");
+    const headerUserRole = document.getElementById("header-user-role");
+
+    const SIDEBAR_ICONS = {
+        admin: { active: "assets/admin/c6751.svg", inactive: "assets/doctor/d689c.svg" },
+        doctor: { active: "assets/doctor/b0ae6.svg", inactive: "assets/admin/92480.svg" },
+        patient: { active: "assets/patient/6e910.svg", inactive: "assets/admin/67647.svg" },
+    };
 
     function buildDefaultTimeSlots() {
         const slots = [];
@@ -35,17 +49,16 @@
     }
 
     function formatDisplayDate(isoDate) {
+        if (!isoDate) return "";
         const parts = isoDate.split("-");
         if (parts.length !== 3) return isoDate;
         const dateObj = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
         if (Number.isNaN(dateObj.getTime())) return isoDate;
-        const formatted = dateObj.toLocaleDateString("en-GB", {
-            weekday: "short",
+        return dateObj.toLocaleDateString("en-GB", {
             day: "2-digit",
             month: "short",
             year: "numeric",
         });
-        return `${formatted} (${isoDate})`;
     }
 
     function todayIsoDate() {
@@ -54,6 +67,16 @@
         const mm = String(now.getMonth() + 1).padStart(2, "0");
         const dd = String(now.getDate()).padStart(2, "0");
         return `${yyyy}-${mm}-${dd}`;
+    }
+
+    function getInitials(name) {
+        if (!name) return "U";
+        const cleaned = name.replace(/^Dr\.\s*/i, "").trim();
+        const words = cleaned.split(/\s+/).filter(Boolean);
+        if (words.length >= 2) {
+            return (words[0][0] + words[1][0]).toUpperCase();
+        }
+        return cleaned.slice(0, 2).toUpperCase() || "U";
     }
 
     function getToken() {
@@ -71,33 +94,61 @@
     function showAlert(el, message, type = "error") {
         if (!el) return;
         el.textContent = message;
-        el.className = `alert ${type === "success" ? "alert-success" : "alert-error"}`;
+        el.className = `clinical-alert ${type === "success" ? "alert-success" : "alert-error"}`;
     }
 
     function hideAlert(el) {
         if (!el) return;
         el.textContent = "";
-        el.className = "alert hidden";
+        el.className = "clinical-alert hidden";
     }
 
     function showView(viewKey) {
-        hideAlert(globalAlert);
+        const isWorkspace =
+            viewKey === "adminDashboard" ||
+            viewKey === "doctorDashboard" ||
+            viewKey === "patientDashboard";
+
+        workspaceShell.classList.toggle("hidden", !isWorkspace);
+        landingNav.classList.toggle("hidden", viewKey !== "landing");
+
         Object.entries(views).forEach(([key, section]) => {
             section.classList.toggle("hidden", key !== viewKey);
         });
     }
 
-    function setTopbarSession(session) {
+    function updateHeaderSession(session) {
+        currentSession = session;
         if (!session) {
-            topbarUser.classList.add("hidden");
-            topbarRoleBadge.textContent = "";
-            topbarUsername.textContent = "";
+            headerUserBlock.classList.add("hidden");
+            headerGuestAvatar.classList.remove("hidden");
             return;
         }
-        topbarUser.classList.remove("hidden");
-        topbarRoleBadge.textContent = session.role;
-        topbarRoleBadge.className = `badge badge-${session.role.toLowerCase()}`;
-        topbarUsername.textContent = session.name;
+        headerGuestAvatar.classList.add("hidden");
+        headerUserBlock.classList.remove("hidden");
+        headerUserName.textContent = session.name;
+        headerUserRole.textContent =
+            session.role === "ADMIN"
+                ? "Hospital Administrator"
+                : session.role === "DOCTOR"
+                ? session.specialization || "Attending Physician"
+                : "Registered Patient";
+    }
+
+    function updateSidebarActive(activeRole) {
+        const mapping = [
+            { id: "side-nav-admin", key: "admin", role: "ADMIN" },
+            { id: "side-nav-doctor", key: "doctor", role: "DOCTOR" },
+            { id: "side-nav-patient", key: "patient", role: "PATIENT" },
+        ];
+        mapping.forEach(({ id, key, role }) => {
+            const btn = document.getElementById(id);
+            const isActive = role === activeRole;
+            btn.classList.toggle("active", isActive);
+            const slot = btn.querySelector(".side-icon-slot");
+            const src = isActive ? SIDEBAR_ICONS[key].active : SIDEBAR_ICONS[key].inactive;
+            slot.innerHTML = `<img src="${src}" alt="" width="16" height="16">`;
+        });
     }
 
     async function apiRequest(path, options = {}) {
@@ -135,87 +186,200 @@
         return payload;
     }
 
-    function switchUserAuthTab(tab) {
-        const loginTab = document.getElementById("tab-user-login");
-        const signupTab = document.getElementById("tab-patient-signup");
-        const loginForm = document.getElementById("form-user-login");
-        const signupForm = document.getElementById("form-patient-signup");
-
-        const isLogin = tab === "login";
-        loginTab.classList.toggle("active", isLogin);
-        loginTab.setAttribute("aria-selected", String(isLogin));
-        signupTab.classList.toggle("active", !isLogin);
-        signupTab.setAttribute("aria-selected", String(!isLogin));
-
-        loginForm.classList.toggle("hidden", !isLogin);
-        signupForm.classList.toggle("hidden", isLogin);
+    // ---------------- Landing Stats ----------------
+    async function loadLandingStats() {
+        try {
+            const stats = await apiRequest("/api/public/stats");
+            document.getElementById("landing-stat-doctors").textContent = String(stats.totalDoctors ?? 0);
+            document.getElementById("landing-stat-slots").textContent = String(stats.availableSlots ?? 0);
+            document.getElementById("landing-stat-depts").textContent = String(stats.totalDepartments ?? 0);
+        } catch {
+            // Keep default 0 display if unavailable
+        }
     }
 
+    // ---------------- Enter Role Dashboard ----------------
     async function enterDashboard(session) {
-        setTopbarSession(session);
+        updateHeaderSession(session);
+        updateSidebarActive(session.role);
 
         if (session.role === "ADMIN") {
             showView("adminDashboard");
             hideAlert(document.getElementById("admin-doctor-alert"));
-            await loadAdminDoctors();
+            await loadAdminDashboard();
         } else if (session.role === "DOCTOR") {
             showView("doctorDashboard");
             hideAlert(document.getElementById("doctor-slot-alert"));
             document.getElementById("doctor-welcome").textContent = `Welcome, ${session.name}`;
-            document.getElementById("doctor-specialty-subtitle").textContent =
-                `Specialization: ${session.specialization || "General"} — Publish your 15-minute consultation slots.`;
+            document.getElementById("doctor-specialty-pill").textContent = session.specialization || "General";
+            document.getElementById("doctor-initials-avatar").textContent = getInitials(session.name);
+            document.getElementById("doctor-id-tag").textContent = `Staff ID: DOC-${String(session.userId || 1).padStart(3, "0")}`;
             await initDoctorDashboard();
         } else if (session.role === "PATIENT") {
             showView("patientDashboard");
             hideAlert(document.getElementById("patient-booking-alert"));
             document.getElementById("patient-welcome").textContent = `Welcome, ${session.name}`;
+            document.getElementById("patient-initials-avatar").textContent = getInitials(session.name);
+            document.getElementById("patient-id-badge").textContent = `PT-${String(session.userId || 1).padStart(4, "0")}`;
             await initPatientDashboard();
         }
     }
 
-    // ---------------- Admin Dashboard Logic ----------------
-    async function loadAdminDoctors() {
-        const tbody = document.getElementById("admin-doctors-tbody");
+    // ---------------- Admin Dashboard ----------------
+    async function loadAdminDashboard() {
+        const [doctors, stats] = await Promise.all([
+            apiRequest("/api/admin/doctors"),
+            apiRequest("/api/admin/stats").catch(() => null),
+        ]);
+        adminDoctorsCache = doctors;
+        adminStatsCache = stats;
+
+        document.getElementById("admin-stat-doctors").textContent = String(doctors.length);
+        const depts = stats?.departments || [...new Set(doctors.map((d) => d.specialization))].sort();
+        document.getElementById("admin-stat-depts").textContent = String(depts.length);
+        document.getElementById("admin-stat-depts-list").textContent =
+            depts.length > 0 ? depts.join(", ") : "No departments added yet";
+
+        const totalSlots = stats?.totalSlots ?? 0;
+        const bookedSlots = stats?.bookedSlots ?? 0;
+        document.getElementById("admin-stat-slots").textContent = String(totalSlots);
+        document.getElementById("admin-stat-booked-note").textContent = `${bookedSlots} booked`;
+
+        renderAdminFilterPills(depts, doctors.length);
+        renderAdminDoctorsList();
+    }
+
+    function renderAdminFilterPills(depts, totalCount) {
+        const bar = document.getElementById("admin-filter-bar");
+        if (activeSpecialtyFilter && !depts.includes(activeSpecialtyFilter)) {
+            activeSpecialtyFilter = "";
+        }
+
+        bar.innerHTML = '<span class="filter-label">FILTER:</span>';
+        const allBtn = document.createElement("button");
+        allBtn.type = "button";
+        allBtn.className = `filter-pill ${activeSpecialtyFilter === "" ? "active" : ""}`;
+        allBtn.textContent = `All (${totalCount})`;
+        allBtn.addEventListener("click", () => {
+            activeSpecialtyFilter = "";
+            renderAdminFilterPills(depts, totalCount);
+            renderAdminDoctorsList();
+        });
+        bar.appendChild(allBtn);
+
+        depts.forEach((spec) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = `filter-pill ${activeSpecialtyFilter === spec ? "active" : ""}`;
+            btn.textContent = spec;
+            btn.addEventListener("click", () => {
+                activeSpecialtyFilter = spec;
+                renderAdminFilterPills(depts, totalCount);
+                renderAdminDoctorsList();
+            });
+            bar.appendChild(btn);
+        });
+    }
+
+    function getSpecialtyBadgeClass(spec) {
+        const lower = (spec || "").toLowerCase();
+        if (lower.includes("heart") || lower.includes("cardio")) return "spec-pill-blue";
+        if (lower.includes("skin") || lower.includes("derma")) return "spec-pill-sky";
+        if (lower.includes("eye") || lower.includes("ophth")) return "spec-pill-green";
+        return "spec-pill-slate";
+    }
+
+    function renderAdminDoctorsList() {
+        const listEl = document.getElementById("admin-doctors-list");
         const emptyEl = document.getElementById("admin-doctors-empty");
-        const tableEl = document.getElementById("admin-doctors-table");
         const countPill = document.getElementById("doctor-count-pill");
+        const query = (document.getElementById("admin-doctor-search").value || "").trim().toLowerCase();
 
-        const doctors = await apiRequest("/api/admin/doctors");
-        countPill.textContent = `${doctors.length} Doctor${doctors.length === 1 ? "" : "s"}`;
+        const filtered = adminDoctorsCache.filter((doc) => {
+            const matchesSpec = !activeSpecialtyFilter || doc.specialization === activeSpecialtyFilter;
+            const matchesQuery =
+                !query ||
+                doc.name.toLowerCase().includes(query) ||
+                doc.specialization.toLowerCase().includes(query) ||
+                doc.gmail.toLowerCase().includes(query);
+            return matchesSpec && matchesQuery;
+        });
 
-        if (doctors.length === 0) {
-            tbody.innerHTML = "";
-            tableEl.classList.add("hidden");
+        countPill.textContent = `${adminDoctorsCache.length} Doctor${adminDoctorsCache.length === 1 ? "" : "s"} Listed`;
+
+        if (filtered.length === 0) {
+            listEl.innerHTML = "";
             emptyEl.classList.remove("hidden");
+            emptyEl.textContent =
+                adminDoctorsCache.length === 0
+                    ? "No doctors added yet. Use the Add Doctors form to register specialists."
+                    : "No doctors match the current search or filter.";
             return;
         }
 
         emptyEl.classList.add("hidden");
-        tableEl.classList.remove("hidden");
-        tbody.innerHTML = "";
+        listEl.innerHTML = "";
+        const slotCounts = adminStatsCache?.doctorSlotCounts || {};
 
-        doctors.forEach((doc) => {
-            const tr = document.createElement("tr");
+        filtered.forEach((doc, idx) => {
+            const card = document.createElement("div");
+            card.className = "doctor-row-card";
 
-            const tdName = document.createElement("td");
-            tdName.textContent = doc.name;
+            const left = document.createElement("div");
+            left.className = "doctor-row-left";
 
-            const tdGmail = document.createElement("td");
-            tdGmail.textContent = doc.gmail;
+            const avatar = document.createElement("div");
+            avatar.className = `doc-initials-sm ${idx % 2 === 1 ? "alt" : ""}`;
+            avatar.textContent = getInitials(doc.name);
+            const dot = document.createElement("span");
+            dot.className = "status-dot-avatar";
+            avatar.appendChild(dot);
 
-            const tdSpec = document.createElement("td");
-            tdSpec.textContent = doc.specialization;
+            const info = document.createElement("div");
+            const nameLine = document.createElement("div");
+            nameLine.className = "doc-row-name-line";
 
-            const tdAction = document.createElement("td");
+            const nameSpan = document.createElement("span");
+            nameSpan.className = "doc-row-name";
+            nameSpan.textContent = doc.name;
+
+            const specPill = document.createElement("span");
+            specPill.className = `spec-pill ${getSpecialtyBadgeClass(doc.specialization)}`;
+            specPill.textContent = doc.specialization;
+
+            nameLine.append(nameSpan, specPill);
+
+            const emailLine = document.createElement("div");
+            emailLine.className = "doc-row-email";
+            const mailIcon = document.createElement("img");
+            mailIcon.src = "assets/admin/cf81d.svg";
+            mailIcon.alt = "";
+            mailIcon.width = 10;
+            mailIcon.height = 10;
+            const mailText = document.createElement("span");
+            mailText.textContent = doc.gmail;
+            emailLine.append(mailIcon, mailText);
+
+            info.append(nameLine, emailLine);
+            left.append(avatar, info);
+
+            const right = document.createElement("div");
+            right.className = "doctor-row-right";
+
+            const slotsBadge = document.createElement("span");
+            slotsBadge.className = "slots-wk-badge";
+            const docSlotCount = slotCounts[String(doc.id)] ?? slotCounts[doc.id] ?? 0;
+            slotsBadge.textContent = `${docSlotCount} Slot${docSlotCount === 1 ? "" : "s"}`;
+
             const removeBtn = document.createElement("button");
             removeBtn.type = "button";
-            removeBtn.className = "btn btn-danger btn-sm";
-            removeBtn.textContent = "Remove";
+            removeBtn.className = "btn-remove-doc";
+            removeBtn.innerHTML = `<img src="assets/admin/90b74.svg" alt="" width="12" height="9"><span>Remove</span>`;
             removeBtn.addEventListener("click", () => handleRemoveDoctor(doc.id, doc.name));
-            tdAction.appendChild(removeBtn);
 
-            tr.append(tdName, tdGmail, tdSpec, tdAction);
-            tbody.appendChild(tr);
+            right.append(slotsBadge, removeBtn);
+            card.append(left, right);
+            listEl.appendChild(card);
         });
     }
 
@@ -224,13 +388,13 @@
         try {
             await apiRequest(`/api/admin/doctors/${doctorId}`, { method: "DELETE" });
             showAlert(alertEl, `Removed ${doctorName} and their appointment slots.`, "success");
-            await loadAdminDoctors();
+            await loadAdminDashboard();
         } catch (err) {
             showAlert(alertEl, err.message, "error");
         }
     }
 
-    // ---------------- Doctor Dashboard Logic ----------------
+    // ---------------- Doctor Dashboard ----------------
     async function initDoctorDashboard() {
         const dateInput = document.getElementById("doctor-slot-date");
         if (!dateInput.value) {
@@ -246,7 +410,7 @@
                 slots = serverSlots;
             }
         } catch {
-            // Fall back to deterministic client list
+            // Fall back to canonical client list
         }
 
         select.innerHTML = "";
@@ -261,15 +425,35 @@
     }
 
     async function loadDoctorSlots() {
+        doctorSlotsCache = await apiRequest("/api/doctor/slots");
+        const total = doctorSlotsCache.length;
+        const bookedCount = doctorSlotsCache.filter((s) => s.booked).length;
+        const openCount = total - bookedCount;
+        const nextSlot = doctorSlotsCache.find((s) => s.booked) || doctorSlotsCache[0];
+
+        document.getElementById("doc-stat-total").textContent = `${total} Window${total === 1 ? "" : "s"}`;
+        document.getElementById("doc-stat-open").textContent = `${openCount} Available`;
+        document.getElementById("doc-stat-booked").textContent = `${bookedCount} Booked`;
+        document.getElementById("doc-stat-next").textContent = nextSlot ? nextSlot.timeSlot.split(" - ")[0] : "None";
+
+        document.getElementById("doc-pill-avail").textContent = `${openCount} Available`;
+        document.getElementById("doc-pill-booked").textContent = `${bookedCount} Booked`;
+
+        renderDoctorSlotsTable();
+    }
+
+    function renderDoctorSlotsTable() {
         const tbody = document.getElementById("doctor-slots-tbody");
         const emptyEl = document.getElementById("doctor-slots-empty");
         const tableEl = document.getElementById("doctor-slots-table");
-        const countPill = document.getElementById("doctor-slot-count");
 
-        const slots = await apiRequest("/api/doctor/slots");
-        countPill.textContent = `${slots.length} Slot${slots.length === 1 ? "" : "s"}`;
+        const filtered = doctorSlotsCache.filter((s) => {
+            if (activeDoctorFilter === "available") return !s.booked;
+            if (activeDoctorFilter === "booked") return s.booked;
+            return true;
+        });
 
-        if (slots.length === 0) {
+        if (filtered.length === 0) {
             tbody.innerHTML = "";
             tableEl.classList.add("hidden");
             emptyEl.classList.remove("hidden");
@@ -280,34 +464,44 @@
         tableEl.classList.remove("hidden");
         tbody.innerHTML = "";
 
-        slots.forEach((slot) => {
+        filtered.forEach((slot) => {
             const tr = document.createElement("tr");
 
             const tdDate = document.createElement("td");
-            tdDate.textContent = formatDisplayDate(slot.slotDate);
+            tdDate.innerHTML = `<div class="cell-date"><img src="assets/doctor/f1bb6.svg" alt="" width="12" height="13"><span>${escapeHtml(formatDisplayDate(slot.slotDate))}</span></div>`;
 
             const tdTime = document.createElement("td");
+            tdTime.className = "cell-time";
             tdTime.textContent = slot.timeSlot;
 
             const tdStatus = document.createElement("td");
-            const badge = document.createElement("span");
-            badge.className = `badge ${slot.booked ? "badge-booked" : "badge-available"}`;
-            badge.textContent = slot.booked ? "Booked" : "Available";
-            tdStatus.appendChild(badge);
+            const chip = document.createElement("span");
+            chip.className = `status-chip ${slot.booked ? "status-chip-booked" : "status-chip-avail"}`;
+            chip.innerHTML = `<span class="${slot.booked ? "dot-red-xs" : "dot-green-dark-xs"}"></span><span>${slot.booked ? "Booked" : "Available"}</span>`;
+            tdStatus.appendChild(chip);
 
             const tdPatient = document.createElement("td");
-            tdPatient.textContent = slot.booked ? (slot.bookedByPatientName || "Booked") : "—";
+            if (slot.booked) {
+                const pName = slot.bookedByPatientName || "Registered Patient";
+                tdPatient.innerHTML = `<div class="patient-mini-cell"><span class="patient-mini-avatar">${escapeHtml(getInitials(pName))}</span><strong>${escapeHtml(pName)}</strong></div>`;
+            } else {
+                tdPatient.innerHTML = '<span class="awaiting-text">Awaiting Patient</span>';
+            }
 
             const tdAction = document.createElement("td");
+            tdAction.className = "text-right";
             if (!slot.booked) {
                 const delBtn = document.createElement("button");
                 delBtn.type = "button";
-                delBtn.className = "btn btn-outline btn-sm";
-                delBtn.textContent = "Delete";
+                delBtn.className = "btn-cancel-slot";
+                delBtn.innerHTML = '<img src="assets/doctor/98bf5.svg" alt="" width="12" height="12"><span>Cancel Slot</span>';
                 delBtn.addEventListener("click", () => handleDeleteDoctorSlot(slot.id));
                 tdAction.appendChild(delBtn);
             } else {
-                tdAction.textContent = "Locked";
+                const locked = document.createElement("span");
+                locked.className = "locked-label";
+                locked.textContent = "Confirmed";
+                tdAction.appendChild(locked);
             }
 
             tr.append(tdDate, tdTime, tdStatus, tdPatient, tdAction);
@@ -319,14 +513,14 @@
         const alertEl = document.getElementById("doctor-slot-alert");
         try {
             await apiRequest(`/api/doctor/slots/${slotId}`, { method: "DELETE" });
-            showAlert(alertEl, "Slot deleted.", "success");
+            showAlert(alertEl, "Slot removed from schedule.", "success");
             await loadDoctorSlots();
         } catch (err) {
             showAlert(alertEl, err.message, "error");
         }
     }
 
-    // ---------------- Patient Dashboard Logic ----------------
+    // ---------------- Patient Dashboard ----------------
     async function initPatientDashboard() {
         await Promise.all([loadPatientSpecializations(), loadPatientBookings()]);
     }
@@ -345,7 +539,7 @@
             return;
         }
 
-        specHint.textContent = `${specs.length} specialist categor${specs.length === 1 ? "y" : "ies"} available.`;
+        specHint.textContent = `${specs.length} specialist categor${specs.length === 1 ? "y" : "ies"} currently active.`;
         specs.forEach((spec) => {
             const opt = document.createElement("option");
             opt.value = spec;
@@ -366,8 +560,11 @@
         const timeSelect = document.getElementById("patient-time-slot");
         const previewEl = document.getElementById("selected-slot-preview");
         const bookBtn = document.getElementById("btn-book-slot");
+        const availCountEl = document.getElementById("patient-avail-count");
 
         cachedAvailableSlots = [];
+        availCountEl.textContent = "0 slots available";
+
         dateSelect.innerHTML = `<option value="">${datePlaceholder}</option>`;
         dateSelect.disabled = true;
 
@@ -381,7 +578,7 @@
 
     async function loadAvailableSlotsForSpecialization(specialization) {
         const dateSelect = document.getElementById("patient-slot-date");
-        const alertEl = document.getElementById("patient-booking-alert");
+        const availCountEl = document.getElementById("patient-avail-count");
 
         if (!specialization) {
             resetDateAndSlotSelects("-- Select Date --", "-- Select Time Slot --");
@@ -392,6 +589,7 @@
             `/api/patient/available-slots?specialization=${encodeURIComponent(specialization)}`
         );
         cachedAvailableSlots = schedule.slots || [];
+        availCountEl.textContent = `${cachedAvailableSlots.length} slot${cachedAvailableSlots.length === 1 ? "" : "s"} available`;
 
         if (!schedule.availableDates || schedule.availableDates.length === 0) {
             resetDateAndSlotSelects(
@@ -405,17 +603,13 @@
         schedule.availableDates.forEach((dateStr) => {
             const opt = document.createElement("option");
             opt.value = dateStr;
-            opt.textContent = formatDisplayDate(dateStr);
+            opt.textContent = `${formatDisplayDate(dateStr)} (${dateStr})`;
             dateSelect.appendChild(opt);
         });
         dateSelect.disabled = false;
 
-        // Auto-select first available date so available time slots populate immediately
         dateSelect.value = schedule.availableDates[0];
         populateTimeSlotsForDate(schedule.availableDates[0]);
-        if (alertEl.classList.contains("alert-error")) {
-            hideAlert(alertEl);
-        }
     }
 
     function populateTimeSlotsForDate(selectedDate) {
@@ -468,102 +662,262 @@
         }
 
         previewEl.textContent =
-            `Selected: ${slot.specialization} with ${slot.doctorName} on ${formatDisplayDate(slot.slotDate)} at ${slot.timeSlot}`;
+            `Selected Consultation: ${slot.doctorName} (${slot.specialization}) — ${formatDisplayDate(slot.slotDate)} | ${slot.timeSlot}`;
         previewEl.classList.remove("hidden");
         bookBtn.disabled = false;
     }
 
     async function loadPatientBookings() {
-        const tbody = document.getElementById("patient-bookings-tbody");
+        const listEl = document.getElementById("patient-bookings-list");
         const emptyEl = document.getElementById("patient-bookings-empty");
-        const tableEl = document.getElementById("patient-bookings-table");
-        const countPill = document.getElementById("patient-booking-count");
+        const countEl = document.getElementById("patient-booking-count");
 
         const bookings = await apiRequest("/api/patient/bookings");
-        countPill.textContent = `${bookings.length} Booked`;
+        countEl.textContent = `Upcoming (${bookings.length})`;
 
         if (bookings.length === 0) {
-            tbody.innerHTML = "";
-            tableEl.classList.add("hidden");
+            listEl.innerHTML = "";
             emptyEl.classList.remove("hidden");
             return;
         }
 
         emptyEl.classList.add("hidden");
-        tableEl.classList.remove("hidden");
-        tbody.innerHTML = "";
+        listEl.innerHTML = "";
 
         bookings.forEach((b) => {
-            const tr = document.createElement("tr");
+            const card = document.createElement("div");
+            card.className = "confirmed-appt-card";
 
-            const tdDoc = document.createElement("td");
-            tdDoc.textContent = b.doctorName;
+            const left = document.createElement("div");
+            left.className = "confirmed-appt-left";
 
-            const tdSpec = document.createElement("td");
-            tdSpec.textContent = b.specialization;
+            const avatar = document.createElement("div");
+            avatar.className = "appt-doc-badge";
+            avatar.textContent = getInitials(b.doctorName);
+            const dot = document.createElement("span");
+            dot.className = "status-dot-avatar";
+            avatar.appendChild(dot);
 
-            const tdDate = document.createElement("td");
-            tdDate.textContent = formatDisplayDate(b.slotDate);
+            const details = document.createElement("div");
+            details.innerHTML = `
+                <div class="appt-title-line">
+                    <h3>${escapeHtml(b.doctorName)}</h3>
+                    <span class="spec-pill spec-pill-slate">${escapeHtml(b.specialization)}</span>
+                </div>
+                <div class="status-confirmed-pill">
+                    <span class="dot-confirmed"></span>
+                    <span>Confirmed</span>
+                </div>
+                <div class="appt-meta-line">
+                    <img src="assets/patient/5fb1a.svg" alt="" width="12" height="13">
+                    <strong>${escapeHtml(formatDisplayDate(b.slotDate))}</strong>
+                </div>
+                <div class="appt-meta-line">
+                    <img src="assets/doctor/a064d.svg" alt="" width="13" height="13">
+                    <span>${escapeHtml(b.timeSlot)} <small>(15-min consultation)</small></span>
+                </div>
+                <div class="appt-meta-line">
+                    <img src="assets/patient/e6bdd.svg" alt="" width="11" height="13">
+                    <span>OPD Consultation Suite &middot; Apex Health</span>
+                </div>
+            `;
 
-            const tdTime = document.createElement("td");
-            tdTime.textContent = b.timeSlot;
+            left.append(avatar, details);
 
-            const tdStatus = document.createElement("td");
-            const badge = document.createElement("span");
-            badge.className = "badge badge-available";
-            badge.textContent = "Confirmed";
-            tdStatus.appendChild(badge);
+            const actions = document.createElement("div");
+            actions.className = "appt-actions";
+            const slipBtn = document.createElement("button");
+            slipBtn.type = "button";
+            slipBtn.className = "btn-white-action";
+            slipBtn.innerHTML = '<img src="assets/patient/aede4.svg" alt="" width="13" height="13"><span>View Appointment Slip</span>';
+            slipBtn.addEventListener("click", () => openReceiptModal(b));
+            actions.appendChild(slipBtn);
 
-            tr.append(tdDoc, tdSpec, tdDate, tdTime, tdStatus);
-            tbody.appendChild(tr);
+            card.append(left, actions);
+            listEl.appendChild(card);
         });
     }
 
-    // ---------------- Event Wiring ----------------
+    function openReceiptModal(booking) {
+        const modal = document.getElementById("receipt-modal");
+        const grid = document.getElementById("receipt-details");
+        const confCode = `APX-2026-${String(booking.id).padStart(5, "0")}`;
+
+        grid.innerHTML = `
+            <div class="receipt-cell"><label>Confirmation Code</label><strong>${escapeHtml(confCode)}</strong></div>
+            <div class="receipt-cell"><label>Patient</label><strong>${escapeHtml(currentSession?.name || "Patient")}</strong></div>
+            <div class="receipt-cell"><label>Attending Doctor</label><strong>${escapeHtml(booking.doctorName)}</strong></div>
+            <div class="receipt-cell"><label>Specialization</label><strong>${escapeHtml(booking.specialization)}</strong></div>
+            <div class="receipt-cell"><label>Consultation Date</label><strong>${escapeHtml(formatDisplayDate(booking.slotDate))}</strong></div>
+            <div class="receipt-cell"><label>15-Minute Slot</label><strong>${escapeHtml(booking.timeSlot)}</strong></div>
+        `;
+        modal.classList.remove("hidden");
+    }
+
+    function openInfoModal(title, body) {
+        document.getElementById("info-modal-title").textContent = title;
+        document.getElementById("info-modal-body").textContent = body;
+        document.getElementById("info-modal").classList.remove("hidden");
+    }
+
+    function escapeHtml(text) {
+        const div = document.createElement("div");
+        div.textContent = text == null ? "" : String(text);
+        return div.innerHTML;
+    }
+
+    // ---------------- Dual View Switcher & Password Helpers ----------------
+    function setAuthMode(mode) {
+        const grid = document.getElementById("user-auth-grid");
+        const loginPane = document.getElementById("pane-user-login");
+        const signupPane = document.getElementById("pane-patient-signup");
+
+        const dualBtn = document.getElementById("mode-dual-btn");
+        const loginBtn = document.getElementById("mode-login-btn");
+        const signupBtn = document.getElementById("mode-signup-btn");
+
+        dualBtn.classList.toggle("active", mode === "dual");
+        loginBtn.classList.toggle("active", mode === "login");
+        signupBtn.classList.toggle("active", mode === "signup");
+
+        dualBtn.setAttribute("aria-selected", String(mode === "dual"));
+        loginBtn.setAttribute("aria-selected", String(mode === "login"));
+        signupBtn.setAttribute("aria-selected", String(mode === "signup"));
+
+        grid.classList.toggle("single-pane", mode !== "dual");
+        loginPane.classList.toggle("hidden", mode === "signup");
+        signupPane.classList.toggle("hidden", mode === "login");
+    }
+
+    function updatePasswordStrength(pw) {
+        const segs = [1, 2, 3, 4].map((n) => document.getElementById(`str-seg-${n}`));
+        const label = document.getElementById("str-label");
+
+        let score = 0;
+        if (pw.length >= 4) score++;
+        if (pw.length >= 8) score++;
+        if (/[A-Z]/.test(pw) || /[0-9]/.test(pw)) score++;
+        if (/[^A-Za-z0-9]/.test(pw) || pw.length >= 12) score++;
+
+        segs.forEach((seg, idx) => {
+            seg.className = "strength-seg";
+            if (idx < score) {
+                seg.classList.add(score >= 3 ? "active-green" : "active-amber");
+            }
+        });
+
+        label.textContent = pw.length === 0 ? "" : score >= 3 ? "Strong" : score === 2 ? "Good" : "Weak";
+    }
+
+    function syncSignupConfirmVisual() {
+        const pw = document.getElementById("signup-password").value;
+        const cpw = document.getElementById("signup-confirm-password").value;
+        const wrap = document.getElementById("signup-confirm-wrap");
+        const inlineErr = document.getElementById("signup-mismatch-inline");
+        const statusLabel = document.getElementById("confirm-status-label");
+
+        if (cpw.length > 0 && pw !== cpw) {
+            wrap.classList.add("input-error-ring");
+            inlineErr.classList.remove("hidden");
+            statusLabel.textContent = "Mismatch alert";
+            statusLabel.style.color = "#ba1a1a";
+        } else {
+            wrap.classList.remove("input-error-ring");
+            inlineErr.classList.add("hidden");
+            statusLabel.textContent = cpw.length > 0 && pw === cpw ? "Matched" : "Must match";
+            statusLabel.style.color = cpw.length > 0 && pw === cpw ? "#005723" : "";
+        }
+    }
+
+    // ---------------- Event Listeners ----------------
+    document.getElementById("brand-home-trigger").addEventListener("click", async () => {
+        if (!currentSession) {
+            showView("landing");
+            await loadLandingStats();
+        }
+    });
+
     document.getElementById("btn-go-admin-login").addEventListener("click", () => {
-        hideAlert(document.getElementById("admin-login-alert"));
+        document.getElementById("admin-login-alert").classList.add("hidden");
         document.getElementById("form-admin-login").reset();
         showView("adminLogin");
     });
 
     document.getElementById("btn-go-user-login").addEventListener("click", () => {
-        hideAlert(document.getElementById("user-auth-alert"));
+        hideAlert(document.getElementById("user-login-alert"));
+        hideAlert(document.getElementById("user-signup-alert"));
         document.getElementById("form-user-login").reset();
         document.getElementById("form-patient-signup").reset();
-        switchUserAuthTab("login");
+        updatePasswordStrength("");
+        syncSignupConfirmVisual();
+        setAuthMode("dual");
         showView("userAuth");
     });
 
     document.querySelectorAll("[data-nav='landing']").forEach((btn) => {
-        btn.addEventListener("click", () => showView("landing"));
+        btn.addEventListener("click", async () => {
+            showView("landing");
+            await loadLandingStats();
+        });
     });
 
-    document.getElementById("tab-user-login").addEventListener("click", () => {
-        hideAlert(document.getElementById("user-auth-alert"));
-        switchUserAuthTab("login");
+    document.getElementById("mode-dual-btn").addEventListener("click", () => setAuthMode("dual"));
+    document.getElementById("mode-login-btn").addEventListener("click", () => setAuthMode("login"));
+    document.getElementById("mode-signup-btn").addEventListener("click", () => setAuthMode("signup"));
+
+    document.getElementById("btn-jump-signup").addEventListener("click", () => {
+        document.getElementById("signup-name").focus();
     });
 
-    document.getElementById("tab-patient-signup").addEventListener("click", () => {
-        hideAlert(document.getElementById("user-auth-alert"));
-        switchUserAuthTab("signup");
+    document.querySelectorAll(".role-toggle-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            document.querySelectorAll(".role-toggle-btn").forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+        });
     });
 
-    document.getElementById("btn-logout").addEventListener("click", async () => {
-        try {
-            await apiRequest("/api/auth/logout", { method: "POST" });
-        } catch {
-            // Clear local session regardless
-        }
-        setToken(null);
-        setTopbarSession(null);
-        showView("landing");
+    document.querySelectorAll("[data-toggle-pw]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            const targetId = btn.getAttribute("data-toggle-pw");
+            const input = document.getElementById(targetId);
+            if (input) {
+                input.type = input.type === "password" ? "text" : "password";
+            }
+        });
+    });
+
+    document.querySelectorAll("[data-logout]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+            try {
+                await apiRequest("/api/auth/logout", { method: "POST" });
+            } catch {
+                // Ignore logout errors
+            }
+            setToken(null);
+            updateHeaderSession(null);
+            showView("landing");
+            await loadLandingStats();
+        });
+    });
+
+    document.querySelectorAll(".side-nav-item").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            const targetRole = btn.getAttribute("data-side-role");
+            if (currentSession && currentSession.role !== targetRole) {
+                openInfoModal(
+                    "Role-Scoped Workspace",
+                    `You are currently signed in as ${currentSession.role}. Log out first to switch into the ${targetRole} workspace.`
+                );
+            }
+        });
     });
 
     // Admin Login Submit
     document.getElementById("form-admin-login").addEventListener("submit", async (e) => {
         e.preventDefault();
-        const alertEl = document.getElementById("admin-login-alert");
-        hideAlert(alertEl);
+        const alertBox = document.getElementById("admin-login-alert");
+        const alertTitle = document.getElementById("admin-login-alert-title");
+        alertBox.classList.add("hidden");
 
         const name = document.getElementById("admin-login-name").value;
         const password = document.getElementById("admin-login-password").value;
@@ -576,14 +930,15 @@
             setToken(session.token);
             await enterDashboard(session);
         } catch (err) {
-            showAlert(alertEl, err.message, "error");
+            alertTitle.textContent = err.message;
+            alertBox.classList.remove("hidden");
         }
     });
 
     // Unified Patient & Doctor Login Submit
     document.getElementById("form-user-login").addEventListener("submit", async (e) => {
         e.preventDefault();
-        const alertEl = document.getElementById("user-auth-alert");
+        const alertEl = document.getElementById("user-login-alert");
         hideAlert(alertEl);
 
         const name = document.getElementById("user-login-name").value;
@@ -601,11 +956,18 @@
         }
     });
 
-    // Patient Sign Up Submit (4 fields + exact password match check)
+    // Patient Sign Up Live Password Checks & Submit
+    document.getElementById("signup-password").addEventListener("input", (e) => {
+        updatePasswordStrength(e.target.value);
+        syncSignupConfirmVisual();
+    });
+    document.getElementById("signup-confirm-password").addEventListener("input", syncSignupConfirmVisual);
+
     document.getElementById("form-patient-signup").addEventListener("submit", async (e) => {
         e.preventDefault();
-        const alertEl = document.getElementById("user-auth-alert");
+        const alertEl = document.getElementById("user-signup-alert");
         hideAlert(alertEl);
+        syncSignupConfirmVisual();
 
         const name = document.getElementById("signup-name").value;
         const gmail = document.getElementById("signup-gmail").value;
@@ -613,6 +975,8 @@
         const confirmPassword = document.getElementById("signup-confirm-password").value;
 
         if (password !== confirmPassword) {
+            document.getElementById("signup-confirm-wrap").classList.add("input-error-ring");
+            document.getElementById("signup-mismatch-inline").classList.remove("hidden");
             showAlert(alertEl, "Password not matched", "error");
             return;
         }
@@ -623,16 +987,18 @@
                 body: { name, gmail, password, confirmPassword },
             });
             document.getElementById("form-patient-signup").reset();
-            switchUserAuthTab("login");
+            updatePasswordStrength("");
+            syncSignupConfirmVisual();
             document.getElementById("user-login-name").value = res.name || name.trim();
             document.getElementById("user-login-password").value = "";
-            showAlert(alertEl, res.message || "Patient registered successfully. Please log in.", "success");
+            showAlert(alertEl, res.message || "Patient account created! Log in on the left pane.", "success");
+            showAlert(document.getElementById("user-login-alert"), "Account created! Sign in with your Name and Password.", "success");
         } catch (err) {
             showAlert(alertEl, err.message, "error");
         }
     });
 
-    // Admin Add Doctor Submit
+    // Admin Add Doctor & Search
     document.getElementById("form-add-doctor").addEventListener("submit", async (e) => {
         e.preventDefault();
         const alertEl = document.getElementById("admin-doctor-alert");
@@ -656,13 +1022,21 @@
             });
             document.getElementById("form-add-doctor").reset();
             showAlert(alertEl, `Doctor "${added.name}" (${added.specialization}) added.`, "success");
-            await loadAdminDoctors();
+            await loadAdminDashboard();
         } catch (err) {
             showAlert(alertEl, err.message, "error");
         }
     });
 
-    // Doctor Publish Slot Submit
+    document.getElementById("admin-doctor-search").addEventListener("input", renderAdminDoctorsList);
+
+    document.getElementById("btn-export-doctors-csv").addEventListener("click", () => {
+        const rows = [["ID", "Doctor Name", "Gmail", "Specialization"]];
+        adminDoctorsCache.forEach((d) => rows.push([d.id, d.name, d.gmail, d.specialization]));
+        downloadCsv("registered-doctors.csv", rows);
+    });
+
+    // Doctor Slot Actions & Filters
     document.getElementById("form-doctor-slot").addEventListener("submit", async (e) => {
         e.preventDefault();
         const alertEl = document.getElementById("doctor-slot-alert");
@@ -676,21 +1050,38 @@
                 method: "POST",
                 body: { slotDate, timeSlot },
             });
-            showAlert(alertEl, `Published slot ${timeSlot} on ${formatDisplayDate(slotDate)}.`, "success");
+            showAlert(alertEl, `Published ${timeSlot} on ${formatDisplayDate(slotDate)}.`, "success");
             await loadDoctorSlots();
         } catch (err) {
             showAlert(alertEl, err.message, "error");
         }
     });
 
-    // Patient Dynamic Controls
+    document.querySelectorAll("[data-doc-filter]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            document.querySelectorAll("[data-doc-filter]").forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            activeDoctorFilter = btn.getAttribute("data-doc-filter");
+            renderDoctorSlotsTable();
+        });
+    });
+
+    document.getElementById("btn-print-doctor-sheet").addEventListener("click", () => window.print());
+    document.getElementById("btn-export-doctor-csv").addEventListener("click", () => {
+        const rows = [["Date", "Time Slot", "Status", "Patient"]];
+        doctorSlotsCache.forEach((s) =>
+            rows.push([s.slotDate, s.timeSlot, s.booked ? "Booked" : "Available", s.bookedByPatientName || ""])
+        );
+        downloadCsv("doctor-schedule.csv", rows);
+    });
+
+    // Patient Dynamic Controls & Booking
     document.getElementById("patient-specialization").addEventListener("change", async (e) => {
-        const alertEl = document.getElementById("patient-booking-alert");
-        hideAlert(alertEl);
+        hideAlert(document.getElementById("patient-booking-alert"));
         try {
             await loadAvailableSlotsForSpecialization(e.target.value);
         } catch (err) {
-            showAlert(alertEl, err.message, "error");
+            showAlert(document.getElementById("patient-booking-alert"), err.message, "error");
         }
     });
 
@@ -698,8 +1089,10 @@
         populateTimeSlotsForDate(e.target.value);
     });
 
-    document.getElementById("patient-time-slot").addEventListener("change", () => {
-        updateSelectedSlotPreview();
+    document.getElementById("patient-time-slot").addEventListener("change", updateSelectedSlotPreview);
+
+    document.getElementById("btn-patient-refresh").addEventListener("click", async () => {
+        await Promise.all([loadPatientSpecializations(true), loadPatientBookings()]);
     });
 
     document.getElementById("form-patient-book").addEventListener("submit", async (e) => {
@@ -709,34 +1102,86 @@
 
         const slotId = document.getElementById("patient-time-slot").value;
         if (!slotId) {
-            showAlert(alertEl, "Please select an available date and time slot.", "error");
+            showAlert(alertEl, "Please select an available date and 15-minute time slot.", "error");
             return;
         }
 
         try {
-            const booked = await apiRequest(`/api/patient/book/${slotId}`, {
-                method: "POST",
-            });
+            const booked = await apiRequest(`/api/patient/book/${slotId}`, { method: "POST" });
             showAlert(
                 alertEl,
                 `Appointment booked with ${booked.doctorName} (${booked.specialization}) on ${formatDisplayDate(booked.slotDate)} at ${booked.timeSlot}.`,
                 "success"
             );
-            await Promise.all([
-                loadPatientSpecializations(true),
-                loadPatientBookings(),
-            ]);
+            await Promise.all([loadPatientSpecializations(true), loadPatientBookings()]);
+            openReceiptModal(booked);
         } catch (err) {
             showAlert(alertEl, err.message, "error");
             await loadPatientSpecializations(true);
         }
     });
 
-    // Restore active session on page reload
+    // Modals & Landing Top Nav Info
+    document.getElementById("btn-close-receipt").addEventListener("click", () => {
+        document.getElementById("receipt-modal").classList.add("hidden");
+    });
+    document.getElementById("btn-done-receipt").addEventListener("click", () => {
+        document.getElementById("receipt-modal").classList.add("hidden");
+    });
+    document.getElementById("btn-print-receipt").addEventListener("click", () => window.print());
+
+    document.getElementById("btn-close-info").addEventListener("click", () => {
+        document.getElementById("info-modal").classList.add("hidden");
+    });
+    document.getElementById("btn-ok-info").addEventListener("click", () => {
+        document.getElementById("info-modal").classList.add("hidden");
+    });
+
+    document.getElementById("btn-help-trigger").addEventListener("click", () => {
+        openInfoModal(
+            "Apex Health Portal Guide",
+            "Select Admin Login to add or remove specialist doctors, or select Patient & Doctor Login to register as a patient, publish 15-minute slots as a doctor, or book open specialist consultations."
+        );
+    });
+    document.getElementById("nav-services-btn").addEventListener("click", () => {
+        openInfoModal(
+            "Clinical Services",
+            "Outpatient consultation scheduling runs daily from 9:00 AM to 6:00 PM in structured 15-minute clinical slots across registered hospital specialties."
+        );
+    });
+    document.getElementById("nav-departments-btn").addEventListener("click", () => {
+        openInfoModal(
+            "Specialist Departments",
+            "Departments appear dynamically in the Patient Portal as soon as the Hospital Administrator registers credentialed specialists (such as Heart, Skin, Liver, or Eyes)."
+        );
+    });
+    document.getElementById("nav-contact-btn").addEventListener("click", () => {
+        openInfoModal(
+            "Emergency Contact & Triage",
+            "24/7 Emergency Hotline: 911-APEX · Direct Inquiries: +1 (800) 555-CARE · Triage Desk Extension: 4099."
+        );
+    });
+
+    function downloadCsv(filename, rows) {
+        const csv = rows
+            .map((row) => row.map((cell) => `"${String(cell ?? "").replace(/"/g, '""')}"`).join(","))
+            .join("\n");
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+    }
+
     async function bootstrap() {
         const token = getToken();
         if (!token) {
             showView("landing");
+            await loadLandingStats();
             return;
         }
         try {
@@ -744,8 +1189,9 @@
             await enterDashboard(session);
         } catch {
             setToken(null);
-            setTopbarSession(null);
+            updateHeaderSession(null);
             showView("landing");
+            await loadLandingStats();
         }
     }
 

@@ -3,320 +3,1161 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hospital Management System</title>
+    <title>Apex Health — Hospital Management System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-    <div class="app-shell">
-        <header class="topbar">
-            <div class="brand">
-                <div class="brand-mark" aria-hidden="true">+</div>
-                <div>
-                    <h1 class="brand-title">CarePortal HMS</h1>
-                    <p class="brand-subtitle">Hospital Management &amp; Appointment System</p>
+    <!-- Shared App Top Navbar -->
+    <header id="app-header" class="app-header">
+        <div class="header-inner">
+            <div class="header-brand" id="brand-home-trigger" role="button" tabindex="0">
+                <div class="emblem-mark" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                        <rect x="2" y="2" width="20" height="20" rx="6" fill="#00355f"/>
+                        <path d="M12 7v10M7 12h10" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <div class="brand-text">
+                    <span class="brand-name">Apex Health</span>
+                    <span class="brand-sub">Hospital Management System</span>
                 </div>
             </div>
-            <div id="topbar-user" class="topbar-user hidden">
-                <span id="topbar-role-badge" class="badge"></span>
-                <span id="topbar-username" class="topbar-name"></span>
-                <button id="btn-logout" type="button" class="btn btn-outline btn-sm">Logout</button>
+
+            <nav id="landing-nav" class="header-nav" aria-label="Primary Navigation">
+                <button type="button" class="nav-link active" data-nav="landing">Home</button>
+                <button type="button" class="nav-link" id="nav-services-btn">Clinical Services</button>
+                <button type="button" class="nav-link" id="nav-departments-btn">Departments</button>
+                <button type="button" class="nav-link" id="nav-contact-btn">Emergency Contact</button>
+            </nav>
+
+            <div class="header-right">
+                <div class="status-pill-soft">
+                    <span class="dot-green"></span>
+                    <span>Emergency &amp; OPD Active</span>
+                </div>
+                <button type="button" id="btn-help-trigger" class="help-link">
+                    <img src="assets/landing/2e1b6.svg" alt="" width="14" height="14">
+                    <span>Need Help?</span>
+                </button>
+                <div id="header-user-block" class="header-user hidden">
+                    <div class="header-divider"></div>
+                    <div class="header-user-meta">
+                        <span id="header-user-name" class="header-user-name"></span>
+                        <span id="header-user-role" class="header-user-role"></span>
+                    </div>
+                    <img src="assets/landing/a52f4.png" alt="User avatar" class="header-avatar" width="32" height="32">
+                </div>
+                <div id="header-guest-avatar" class="header-guest-avatar">
+                    <img src="assets/landing/a52f4.png" alt="Clinical portal" class="header-avatar" width="32" height="32">
+                </div>
             </div>
-        </header>
+        </div>
+    </header>
 
-        <main class="main-container">
-            <div id="global-alert" class="alert hidden" role="alert"></div>
+    <!-- 1. Portal Landing Page -->
+    <section id="view-landing" class="view landing-view">
+        <div class="landing-canvas">
+            <div class="ambient-halo-top" aria-hidden="true"></div>
+            <div class="ambient-halo-bottom" aria-hidden="true"></div>
 
-            <!-- 1. Main Landing / Sign Page -->
-            <section id="view-landing" class="view">
-                <div class="hero-card">
-                    <span class="eyebrow">Welcome</span>
-                    <h2>Hospital Management System</h2>
-                    <p class="hero-copy">
-                        Manage doctors, publish 15-minute appointment schedules, and book specialist consultations seamlessly.
-                    </p>
-                    <div class="landing-actions">
-                        <button id="btn-go-admin-login" type="button" class="btn btn-primary btn-lg">
-                            Admin Login
-                        </button>
-                        <button id="btn-go-user-login" type="button" class="btn btn-secondary btn-lg">
-                            Patient &amp; Doctor Login
-                        </button>
+            <div class="landing-container">
+                <!-- Top Micro Telemetry Bar -->
+                <div class="micro-telemetry-bar">
+                    <div class="telemetry-pill">
+                        <span class="dot-pulse-wrap"><span class="dot-pulse-ping"></span><span class="dot-green-lg"></span></span>
+                        <span class="telemetry-strong">LEVEL 1 TRAUMA CENTER ACTIVE</span>
+                        <span class="sep-dot">&bull;</span>
+                        <span class="telemetry-muted">99.98% System Telemetry</span>
+                    </div>
+                    <div class="compliance-tags">
+                        <span class="compliance-item">
+                            <img src="assets/landing/a8872.svg" alt="" width="11" height="14">
+                            <span>HIPAA TIER IV SECURED</span>
+                        </span>
+                        <span class="compliance-item">
+                            <img src="assets/landing/ac878.svg" alt="" width="12" height="12">
+                            <span>JOINT COMMISSION ACCREDITED</span>
+                        </span>
                     </div>
                 </div>
-            </section>
 
-            <!-- 2. Admin Login View (No Registration Allowed) -->
-            <section id="view-admin-login" class="view hidden">
-                <div class="auth-card">
-                    <button type="button" class="btn-back" data-nav="landing">&larr; Back to Home</button>
-                    <h2>Admin Login</h2>
-                    <p class="card-subtitle">Sign in with your administrator credentials to manage doctors.</p>
-                    <div id="admin-login-alert" class="alert hidden" role="alert"></div>
-                    <form id="form-admin-login" novalidate>
-                        <div class="form-group">
+                <!-- Centered Entrance Card -->
+                <div class="entrance-card-wrap">
+                    <div class="entrance-glow" aria-hidden="true"></div>
+                    <div class="entrance-card">
+                        <div class="entrance-header">
+                            <div class="portal-emblem-box">
+                                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                    <rect x="2" y="2" width="20" height="20" rx="6" fill="#00355f"/>
+                                    <path d="M12 7v10M7 12h10" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
+                                </svg>
+                                <span class="emblem-verified-badge" aria-hidden="true">
+                                    <img src="assets/landing/de595.svg" alt="" width="8" height="6">
+                                </span>
+                            </div>
+
+                            <div class="clinical-pill">
+                                <img src="assets/landing/0f7bd.svg" alt="" width="12" height="12">
+                                <span>CLINICAL CARE PORTAL</span>
+                            </div>
+
+                            <h1 class="entrance-title">Hospital Management System</h1>
+                            <p class="entrance-subtitle">
+                                Select your credentialed portal to continue into centralized clinical workflows, patient records, and diagnostics.
+                            </p>
+                        </div>
+
+                        <!-- Two High-Impact Action Tiles -->
+                        <div class="portal-tiles-grid">
+                            <button id="btn-go-admin-login" type="button" class="portal-tile portal-tile-admin">
+                                <div class="tile-top">
+                                    <div class="tile-icon-box tile-icon-admin">
+                                        <img src="assets/landing/1153c.svg" alt="" width="18" height="20">
+                                    </div>
+                                    <span class="tile-badge tile-badge-dark">
+                                        <span>Restricted</span>
+                                        <img src="assets/landing/4adc7.svg" alt="" width="8" height="11">
+                                    </span>
+                                </div>
+                                <div class="tile-body">
+                                    <h2>Admin Login</h2>
+                                    <p>Executive control, departmental staffing rosters, doctor onboarding, and hospital operations.</p>
+                                </div>
+                                <div class="tile-footer tile-footer-dark">
+                                    <span>Authenticate Credentials</span>
+                                    <img src="assets/landing/b0702.svg" alt="" width="12" height="12">
+                                </div>
+                            </button>
+
+                            <button id="btn-go-user-login" type="button" class="portal-tile portal-tile-user">
+                                <div class="tile-top">
+                                    <div class="tile-icon-box tile-icon-user">
+                                        <img src="assets/landing/b1fc2.svg" alt="" width="20" height="20">
+                                    </div>
+                                    <span class="tile-badge tile-badge-light">
+                                        <span>OPD &amp; Inpatient</span>
+                                        <img src="assets/landing/09b14.svg" alt="" width="11" height="8">
+                                    </span>
+                                </div>
+                                <div class="tile-body">
+                                    <h2>Patient &amp; Doctor Login</h2>
+                                    <p>Clinical consultations, 15-minute schedule publishing, specialist search, and slot booking.</p>
+                                </div>
+                                <div class="tile-footer tile-footer-light">
+                                    <span>Access Health Suite</span>
+                                    <img src="assets/landing/28c2d.svg" alt="" width="12" height="12">
+                                </div>
+                            </button>
+                        </div>
+
+                        <!-- Micro-Vitals Live Bar -->
+                        <div class="micro-vitals-bar">
+                            <div class="vital-item">
+                                <img src="assets/landing/5d239.svg" alt="" width="31" height="32">
+                                <div>
+                                    <span class="vital-label">REGISTERED DOCTORS</span>
+                                    <strong id="landing-stat-doctors" class="vital-value">0</strong>
+                                </div>
+                            </div>
+                            <div class="vital-divider"></div>
+                            <div class="vital-item">
+                                <img src="assets/landing/2ca0d.svg" alt="" width="31" height="32">
+                                <div>
+                                    <span class="vital-label">OPD SLOTS AVAILABLE</span>
+                                    <strong id="landing-stat-slots" class="vital-value vital-value-green">0</strong>
+                                </div>
+                            </div>
+                            <div class="vital-divider"></div>
+                            <div class="vital-item">
+                                <img src="assets/landing/33b3e.svg" alt="" width="31" height="31">
+                                <div>
+                                    <span class="vital-label">ACTIVE SPECIALTIES</span>
+                                    <strong id="landing-stat-depts" class="vital-value">0</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Operational Banner -->
+                <div class="operational-banner">
+                    <div class="op-node">
+                        <span class="dot-pulse-wrap"><span class="dot-pulse-ping"></span><span class="dot-green-dark"></span></span>
+                        <span>24/7 Clinical Services Operational</span>
+                    </div>
+                    <div class="op-compliance">
+                        <img src="assets/landing/ff11b.svg" alt="" width="17" height="16">
+                        <span>Integrated Electronic Health Record (EHR) Compliant</span>
+                    </div>
+                    <div class="op-phone-pill">
+                        <img src="assets/landing/b8d2d.svg" alt="" width="14" height="12">
+                        <span>Direct Inquiries: +1 (800) 555-CARE</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer class="landing-footer">
+            <div class="landing-footer-inner">
+                <div class="footer-left">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <rect x="2" y="2" width="20" height="20" rx="6" fill="#00355f"/>
+                        <path d="M12 7v10M7 12h10" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
+                    </svg>
+                    <span>&copy; 2026 Apex Health Systems. Accredited Tertiary Care.</span>
+                </div>
+                <div class="footer-links">
+                    <span>Clinical Governance</span>
+                    <span>Patient Privacy &amp; HIPAA</span>
+                    <span>Emergency Hotline: 911-APEX</span>
+                </div>
+            </div>
+        </footer>
+    </section>
+
+    <!-- 2. Admin Portal Login -->
+    <section id="view-admin-login" class="view auth-screen hidden">
+        <div class="auth-center-wrap">
+            <div class="admin-login-card">
+                <div class="card-top-nav">
+                    <button type="button" class="back-home-btn" data-nav="landing">
+                        <img src="assets/adminlogin/53a3e.svg" alt="" width="12" height="12">
+                        <span>Back to Home</span>
+                    </button>
+                    <span class="gateway-pill">
+                        <span class="dot-green"></span>
+                        <span>Gateway Active</span>
+                    </span>
+                </div>
+
+                <div class="admin-brand-row">
+                    <div class="admin-icon-square">
+                        <img src="assets/adminlogin/ce074.svg" alt="" width="17" height="17">
+                    </div>
+                    <div>
+                        <div class="admin-org-eyebrow">AEGIS HEALTH SYSTEM</div>
+                        <div class="admin-org-sub">Administrative Command</div>
+                    </div>
+                </div>
+
+                <div class="admin-login-heading">
+                    <h1>Admin Portal Login</h1>
+                    <p>Authorized Hospital Administration Only</p>
+                </div>
+
+                <form id="form-admin-login" class="clinical-form" novalidate>
+                    <div class="field-block">
+                        <div class="field-label-row">
                             <label for="admin-login-name">Admin Name</label>
+                            <span class="field-meta">System ID</span>
+                        </div>
+                        <div class="input-icon-wrap">
+                            <img src="assets/adminlogin/9e877.svg" alt="" class="input-icon-left" width="17" height="17">
                             <input id="admin-login-name" type="text" placeholder="Enter Admin Name" autocomplete="username" required>
                         </div>
-                        <div class="form-group">
+                    </div>
+
+                    <div class="field-block">
+                        <div class="field-label-row">
                             <label for="admin-login-password">Password</label>
-                            <input id="admin-login-password" type="password" placeholder="Enter Password" autocomplete="current-password" required>
+                            <span class="field-meta">Required</span>
                         </div>
-                        <button type="submit" class="btn btn-primary btn-full">Login</button>
-                    </form>
+                        <div class="input-icon-wrap">
+                            <img src="assets/adminlogin/fbbd8.svg" alt="" class="input-icon-left" width="14" height="18">
+                            <input id="admin-login-password" type="password" placeholder="Enter Password" autocomplete="current-password" required>
+                            <button type="button" class="toggle-pw-btn" data-toggle-pw="admin-login-password" aria-label="Toggle password visibility">
+                                <img src="assets/adminlogin/f4087.svg" alt="" width="18" height="13">
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-navy btn-h40 btn-full">
+                        <img src="assets/adminlogin/9bff8.svg" alt="" width="12" height="15">
+                        <span>Login</span>
+                    </button>
+                </form>
+
+                <div id="admin-login-alert" class="clinical-error-box hidden" role="alert">
+                    <img src="assets/adminlogin/9f4fb.svg" alt="" width="17" height="19">
+                    <div>
+                        <div id="admin-login-alert-title" class="error-box-title">Incorrect password or name</div>
+                        <div class="error-box-desc">Please verify your institutional credentials or contact IT security.</div>
+                    </div>
                 </div>
-            </section>
 
-            <!-- 3. Unified Patient & Doctor Login + Patient Sign Up View -->
-            <section id="view-user-auth" class="view hidden">
-                <div class="auth-card">
-                    <button type="button" class="btn-back" data-nav="landing">&larr; Back to Home</button>
+                <div class="admin-login-footer">
+                    <div class="encryption-line">
+                        <img src="assets/adminlogin/95ac6.svg" alt="" width="11" height="14">
+                        <span>Protected by Institutional 256-bit Healthcare Encryption</span>
+                    </div>
+                    <div class="station-line">HIPAA / HITECH Certified Access Node &middot; Station #402-B</div>
+                </div>
+            </div>
+        </div>
+    </section>
 
-                    <div class="tabs" role="tablist">
-                        <button id="tab-user-login" type="button" class="tab-btn active" role="tab" aria-selected="true">
-                            Patient &amp; Doctor Login
+    <!-- 3. Patient & Doctor Login / Patient Sign Up -->
+    <section id="view-user-auth" class="view auth-screen hidden">
+        <div class="dual-auth-container">
+            <!-- Header Banner -->
+            <div class="gateway-banner">
+                <div class="gateway-left">
+                    <div class="gateway-logo-box">
+                        <img src="assets/auth/ad4f1.svg" alt="" width="15" height="15">
+                    </div>
+                    <div>
+                        <div class="gateway-title-row">
+                            <span class="gateway-title">St. Jude Medical Gateway</span>
+                            <span class="version-pill">v4.8.2</span>
+                        </div>
+                        <p class="gateway-sub">HIPAA Compliant Electronic Health Records &amp; Unified Identity Provider</p>
+                    </div>
+                </div>
+                <div class="gateway-right">
+                    <button type="button" class="back-home-btn" data-nav="landing">
+                        <img src="assets/adminlogin/53a3e.svg" alt="" width="12" height="12">
+                        <span>Back to Home</span>
+                    </button>
+                    <span class="gateway-pill">
+                        <span class="dot-green-dark-sm"></span>
+                        <span>Network Secure (SSL-256)</span>
+                    </span>
+                    <span class="triage-meta">
+                        <img src="assets/auth/a5fd5.svg" alt="" width="14" height="12">
+                        <span>Triage Desk: <strong>Ext. 4099</strong></span>
+                    </span>
+                </div>
+            </div>
+
+            <!-- Interactive Switcher -->
+            <div class="mode-switcher-wrap">
+                <div class="mode-switcher" role="tablist">
+                    <button id="mode-dual-btn" type="button" class="mode-btn active" role="tab" aria-selected="true">
+                        <img src="assets/auth/d72d1.svg" alt="" width="14" height="14">
+                        <span>Side-by-Side Dual View</span>
+                    </button>
+                    <button id="mode-login-btn" type="button" class="mode-btn" role="tab" aria-selected="false">
+                        <img src="assets/auth/57e82.svg" alt="" width="14" height="14">
+                        <span>Unified Access Only</span>
+                    </button>
+                    <button id="mode-signup-btn" type="button" class="mode-btn" role="tab" aria-selected="false">
+                        <img src="assets/auth/83089.svg" alt="" width="17" height="12">
+                        <span>Patient Registration Only</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Dual Grid -->
+            <div id="user-auth-grid" class="dual-auth-grid">
+                <!-- Left Pane: Unified Patient & Doctor Login -->
+                <div id="pane-user-login" class="pane-card pane-login">
+                    <div class="pane-corner-accent" aria-hidden="true"></div>
+
+                    <div class="pane-badge-row">
+                        <span class="existing-users-pill">
+                            <span class="dot-navy-sm"></span>
+                            <span>Existing Users</span>
+                        </span>
+                        <span class="sso-pill">
+                            <img src="assets/auth/7355f.svg" alt="" width="10" height="12">
+                            <span>Auto Role Detection</span>
+                        </span>
+                    </div>
+
+                    <h2 class="pane-heading-sm">Sign in to your medical portal</h2>
+                    <p class="pane-copy">Single access node for attending doctors, clinical fellows, and registered patients.</p>
+
+                    <div class="role-toggle-bar" role="group" aria-label="Portal hint">
+                        <button type="button" class="role-toggle-btn active" data-role-hint="patient">
+                            <img src="assets/auth/b21ce.svg" alt="" width="11" height="14">
+                            <span>Patient Portal</span>
                         </button>
-                        <button id="tab-patient-signup" type="button" class="tab-btn" role="tab" aria-selected="false">
-                            Patient Sign Up
+                        <button type="button" class="role-toggle-btn" data-role-hint="doctor">
+                            <img src="assets/auth/7d0e2.svg" alt="" width="14" height="14">
+                            <span>Doctor / Clinician</span>
                         </button>
                     </div>
 
-                    <div id="user-auth-alert" class="alert hidden" role="alert"></div>
+                    <div id="user-login-alert" class="clinical-alert hidden" role="alert"></div>
 
-                    <!-- Unified Patient / Doctor Login Form -->
-                    <form id="form-user-login" novalidate>
-                        <p class="card-subtitle">Log in with your Name and Password. You will be routed automatically to your Patient or Doctor dashboard.</p>
-                        <div class="form-group">
-                            <label for="user-login-name">Name</label>
-                            <input id="user-login-name" type="text" placeholder="Enter your Name" autocomplete="username" required>
+                    <form id="form-user-login" class="clinical-form" novalidate>
+                        <div class="field-block">
+                            <div class="field-label-row">
+                                <label for="user-login-name">Name</label>
+                                <span class="field-meta">Patient or Doctor Name</span>
+                            </div>
+                            <div class="input-icon-wrap input-soft">
+                                <img src="assets/auth/8354e.svg" alt="" class="input-icon-left" width="15" height="15">
+                                <input id="user-login-name" type="text" placeholder="Enter your registered Name" autocomplete="username" required>
+                            </div>
                         </div>
-                        <div class="form-group">
-                            <label for="user-login-password">Password</label>
-                            <input id="user-login-password" type="password" placeholder="Enter your Password" autocomplete="current-password" required>
+
+                        <div class="field-block">
+                            <div class="field-label-row">
+                                <label for="user-login-password">Password</label>
+                                <span class="field-meta-link">Credential Check</span>
+                            </div>
+                            <div class="input-icon-wrap input-soft">
+                                <img src="assets/auth/d320f.svg" alt="" class="input-icon-left" width="12" height="16">
+                                <input id="user-login-password" type="password" placeholder="Enter your Password" autocomplete="current-password" required>
+                                <button type="button" class="toggle-pw-btn" data-toggle-pw="user-login-password" aria-label="Toggle password visibility">
+                                    <img src="assets/auth/76980.svg" alt="" width="17" height="12">
+                                </button>
+                            </div>
                         </div>
-                        <button type="submit" class="btn btn-primary btn-full">Login</button>
+
+                        <div class="login-meta-row">
+                            <span class="station-note">Automatic Patient / Doctor routing</span>
+                            <span class="token-pill">Session Token</span>
+                        </div>
+
+                        <button type="submit" class="btn-navy btn-h48 btn-full">
+                            <img src="assets/auth/e6a00.svg" alt="" width="14" height="14">
+                            <span>Login to Medical Portal</span>
+                        </button>
                     </form>
 
-                    <!-- Patient Sign Up Form (Exactly 4 Fields) -->
-                    <form id="form-patient-signup" class="hidden" novalidate>
-                        <p class="card-subtitle">Create a new patient account to browse specialists and book appointments.</p>
-                        <div class="form-group">
-                            <label for="signup-name">User Name</label>
-                            <input id="signup-name" type="text" placeholder="Choose a User Name" autocomplete="name" required>
+                    <div class="login-pane-footer">
+                        <div class="footer-row">
+                            <span>New Patient without records?</span>
+                            <button id="btn-jump-signup" type="button" class="text-action-btn">
+                                <span>Sign Up Now</span>
+                                <img src="assets/auth/b2f62.svg" alt="" width="10" height="10">
+                            </button>
                         </div>
-                        <div class="form-group">
-                            <label for="signup-gmail">Gmail</label>
-                            <input id="signup-gmail" type="email" placeholder="example@gmail.com" autocomplete="email" required>
+                        <div class="footer-row footer-row-warn">
+                            <span class="warn-label">
+                                <img src="assets/auth/c295d.svg" alt="" width="10" height="11">
+                                <span>Doctor credentials created by Admin?</span>
+                            </span>
+                            <span class="warn-hint">Sign in above directly</span>
                         </div>
-                        <div class="form-group">
-                            <label for="signup-password">Password</label>
-                            <input id="signup-password" type="password" placeholder="Create Password" autocomplete="new-password" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="signup-confirm-password">Confirm Password</label>
-                            <input id="signup-confirm-password" type="password" placeholder="Re-enter Password" autocomplete="new-password" required>
-                        </div>
-                        <button type="submit" class="btn btn-secondary btn-full">Sign Up</button>
-                    </form>
+                    </div>
                 </div>
-            </section>
 
+                <!-- Right Pane: Patient Sign Up (Exactly 4 Fields) -->
+                <div id="pane-patient-signup" class="pane-card pane-signup">
+                    <div class="signup-corner-glow" aria-hidden="true"></div>
+
+                    <div class="pane-badge-row">
+                        <span class="new-patient-pill">
+                            <img src="assets/auth/bf98d.svg" alt="" width="12" height="10">
+                            <span>New Patient Registration</span>
+                        </span>
+                        <span class="step-pill">Quick Onboarding</span>
+                    </div>
+
+                    <div class="signup-title-row">
+                        <div>
+                            <h2 class="pane-heading-lg">Create Patient Account</h2>
+                            <p class="pane-copy">Enroll your primary credentials to browse specialists and book 15-minute appointments.</p>
+                        </div>
+                        <div class="mrn-badge-col">
+                            <span class="mrn-code">GEN-MRN: AUTO</span>
+                            <span class="mrn-sub">Auto-generated</span>
+                        </div>
+                    </div>
+
+                    <div id="user-signup-alert" class="clinical-alert hidden" role="alert"></div>
+
+                    <form id="form-patient-signup" class="signup-grid-form" novalidate>
+                        <div class="field-block span-2">
+                            <div class="field-label-row">
+                                <label for="signup-name">User Name</label>
+                                <span class="field-meta">Legal full name</span>
+                            </div>
+                            <div class="input-icon-wrap input-soft">
+                                <img src="assets/auth/f0398.svg" alt="" class="input-icon-left" width="12" height="12">
+                                <input id="signup-name" type="text" placeholder="e.g. Johnathan Doe" autocomplete="name" required>
+                            </div>
+                        </div>
+
+                        <div class="field-block span-2">
+                            <div class="field-label-row">
+                                <label for="signup-gmail">Gmail</label>
+                                <span class="field-meta">Email dispatch verification</span>
+                            </div>
+                            <div class="input-icon-wrap input-soft">
+                                <img src="assets/auth/f5359.svg" alt="" class="input-icon-left" width="15" height="12">
+                                <input id="signup-gmail" type="email" placeholder="example@gmail.com" autocomplete="email" required>
+                            </div>
+                        </div>
+
+                        <div class="field-block">
+                            <div class="field-label-row">
+                                <label for="signup-password">Password</label>
+                                <span id="pw-strength-hint" class="field-meta">Create password</span>
+                            </div>
+                            <div class="input-icon-wrap input-soft">
+                                <img src="assets/auth/2e7eb.svg" alt="" class="input-icon-left" width="17" height="9">
+                                <input id="signup-password" type="password" placeholder="Create Password" autocomplete="new-password" required>
+                                <button type="button" class="toggle-pw-btn" data-toggle-pw="signup-password" aria-label="Toggle password visibility">
+                                    <img src="assets/auth/83821.svg" alt="" width="17" height="15">
+                                </button>
+                            </div>
+                            <div class="strength-bar-row" aria-hidden="true">
+                                <span class="strength-seg" id="str-seg-1"></span>
+                                <span class="strength-seg" id="str-seg-2"></span>
+                                <span class="strength-seg" id="str-seg-3"></span>
+                                <span class="strength-seg" id="str-seg-4"></span>
+                                <span id="str-label" class="strength-label"></span>
+                            </div>
+                        </div>
+
+                        <div id="signup-confirm-block" class="field-block">
+                            <div class="field-label-row">
+                                <label for="signup-confirm-password">Confirm Password</label>
+                                <span id="confirm-status-label" class="field-meta">Must match</span>
+                            </div>
+                            <div class="input-icon-wrap input-soft" id="signup-confirm-wrap">
+                                <img src="assets/auth/fc213.svg" alt="" class="input-icon-left" width="15" height="15">
+                                <input id="signup-confirm-password" type="password" placeholder="Re-enter Password" autocomplete="new-password" required>
+                            </div>
+                            <div id="signup-mismatch-inline" class="inline-mismatch hidden">
+                                <img src="assets/auth/0c14c.svg" alt="" width="13" height="11">
+                                <span>Password not matched</span>
+                            </div>
+                        </div>
+
+                        <div class="span-2 signup-action-block">
+                            <button type="submit" class="btn-navy btn-h48 btn-full">
+                                <img src="assets/auth/83089.svg" alt="" width="17" height="12">
+                                <span>Create Patient Account</span>
+                            </button>
+
+                            <div class="hipaa-notice">
+                                <img src="assets/auth/c0e7f.svg" alt="" width="11" height="15">
+                                <p>By registering, you agree to HIPAA patient privacy protocols. Account credentials are encrypted securely for appointment scheduling.</p>
+                            </div>
+                        </div>
+                    </form>
+
+                    <div class="signup-pane-footer">
+                        <div class="footer-tags">
+                            <span><span class="dot-green-dark-xs"></span> PBKDF2 Encrypted Storage</span>
+                            <span>&bull;</span>
+                            <span>Immediate Portal Access</span>
+                        </div>
+                        <span class="intake-link">4-Field Quick Registration</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Shared Workspace Shell (Admin, Doctor, Patient Dashboards) -->
+    <div id="workspace-shell" class="workspace-shell hidden">
+        <aside class="sidebar">
+            <div class="sidebar-top">
+                <div class="sidebar-section-label">CLINICAL OPERATIONS</div>
+                <nav class="sidebar-nav" aria-label="Workspace Navigation">
+                    <button id="side-nav-admin" type="button" class="side-nav-item" data-side-role="ADMIN">
+                        <span class="side-icon-slot"></span>
+                        <span>Admin Overview</span>
+                    </button>
+                    <button id="side-nav-doctor" type="button" class="side-nav-item" data-side-role="DOCTOR">
+                        <span class="side-icon-slot"></span>
+                        <span>Doctor Schedule</span>
+                    </button>
+                    <button id="side-nav-patient" type="button" class="side-nav-item" data-side-role="PATIENT">
+                        <span class="side-icon-slot"></span>
+                        <span>Patient Bookings</span>
+                    </button>
+                </nav>
+            </div>
+            <div class="sidebar-bottom">
+                <div class="capacity-card">
+                    <div class="capacity-row">
+                        <span>Portal Availability</span>
+                        <strong>99.9%</strong>
+                    </div>
+                    <div class="capacity-track">
+                        <div class="capacity-fill" style="width: 82%"></div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <main class="workspace-main">
             <!-- 4. Admin Dashboard -->
             <section id="view-admin-dashboard" class="view hidden">
-                <div class="dashboard-header">
-                    <div>
-                        <h2>Admin Dashboard</h2>
-                        <p class="card-subtitle">Add new doctors with their specialties or remove existing doctors.</p>
+                <div class="command-bar">
+                    <div class="command-left">
+                        <span class="role-badge-pill">
+                            <img src="assets/admin/8e0c9.svg" alt="" width="11" height="12">
+                            <span>HOSPITAL ADMIN DASHBOARD</span>
+                        </span>
+                        <span class="station-pill">
+                            <span class="dot-green"></span>
+                            <span>Station: St. Jude Clinical Wing (Level 3)</span>
+                        </span>
+                    </div>
+                    <div class="command-right">
+                        <span class="auth-key-pill">
+                            <img src="assets/admin/56500.svg" alt="" width="11" height="14">
+                            <span>Admin: Hospital</span>
+                        </span>
+                        <button type="button" class="btn-logout-white" data-logout>
+                            <img src="assets/admin/25731.svg" alt="" width="12" height="12">
+                            <span>Logout</span>
+                        </button>
                     </div>
                 </div>
 
-                <div class="dashboard-grid">
-                    <div class="panel">
-                        <h3>Add Doctors</h3>
-                        <div id="admin-doctor-alert" class="alert hidden" role="alert"></div>
-                        <form id="form-add-doctor" novalidate>
-                            <div class="form-group">
-                                <label for="doc-name">Doctor Name</label>
-                                <input id="doc-name" type="text" placeholder="e.g. Dr. Ananya Rao" required>
+                <!-- 3 Metric Cards -->
+                <div class="metric-grid-3">
+                    <div class="metric-card">
+                        <div class="metric-content">
+                            <div class="metric-title">TOTAL ACTIVE DOCTORS</div>
+                            <div class="metric-value-row">
+                                <span id="admin-stat-doctors" class="metric-number metric-navy">0</span>
+                                <span class="metric-trend-green">
+                                    <img src="assets/admin/eb4c2.svg" alt="" width="10" height="6">
+                                    <span>Live SQLite roster</span>
+                                </span>
                             </div>
-                            <div class="form-group">
-                                <label for="doc-gmail">Gmail</label>
-                                <input id="doc-gmail" type="email" placeholder="doctor@gmail.com" required>
+                            <div class="metric-desc">Full-duty credentialed staff</div>
+                        </div>
+                        <div class="metric-icon-box metric-icon-blue">
+                            <img src="assets/admin/16306.svg" alt="" width="20" height="20">
+                        </div>
+                        <div class="metric-circle-deco deco-blue" aria-hidden="true"></div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-content">
+                            <div class="metric-title">DEPARTMENTS COVERED</div>
+                            <div class="metric-value-row">
+                                <span id="admin-stat-depts" class="metric-number">0</span>
+                                <span class="metric-sub-inline">Active specialties</span>
                             </div>
-                            <div class="form-row">
-                                <div class="form-group">
+                            <div id="admin-stat-depts-list" class="metric-desc">No departments added yet</div>
+                        </div>
+                        <div class="metric-icon-box metric-icon-slate">
+                            <img src="assets/admin/a4d46.svg" alt="" width="20" height="18">
+                        </div>
+                        <div class="metric-circle-deco deco-slate" aria-hidden="true"></div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-content">
+                            <div class="metric-title">PUBLISHED OPD SLOTS</div>
+                            <div class="metric-value-row">
+                                <span id="admin-stat-slots" class="metric-number metric-red">0</span>
+                                <span id="admin-stat-booked-note" class="metric-trend-slate">0 booked</span>
+                            </div>
+                            <div class="metric-desc">Synchronized with booking engine</div>
+                        </div>
+                        <div class="metric-icon-box metric-icon-red">
+                            <img src="assets/admin/e1cd3.svg" alt="" width="19" height="21">
+                        </div>
+                        <div class="metric-circle-deco deco-red" aria-hidden="true"></div>
+                    </div>
+                </div>
+
+                <!-- Main Asymmetric Workspace (5 cols / 7 cols) -->
+                <div class="admin-workspace-grid">
+                    <!-- Left: Add New Doctor Form -->
+                    <div class="panel-card admin-form-card">
+                        <div class="panel-card-header-shaded">
+                            <div class="panel-header-icon-navy">
+                                <img src="assets/admin/ce2a6.svg" alt="" width="18" height="14">
+                            </div>
+                            <div>
+                                <h2>Add Doctors</h2>
+                                <p>Register credentialed physician into portal</p>
+                            </div>
+                        </div>
+
+                        <div id="admin-doctor-alert" class="clinical-alert hidden" role="alert"></div>
+
+                        <form id="form-add-doctor" class="clinical-form" novalidate>
+                            <div class="field-block">
+                                <div class="field-label-row">
+                                    <label for="doc-name">Doctor Name</label>
+                                    <span class="field-req">*Required</span>
+                                </div>
+                                <div class="input-icon-wrap input-soft">
+                                    <img src="assets/admin/42799.svg" alt="" class="input-icon-left" width="15" height="15">
+                                    <input id="doc-name" type="text" placeholder="e.g., Dr. Sarah Jenkins" required>
+                                </div>
+                            </div>
+
+                            <div class="field-block">
+                                <div class="field-label-row">
+                                    <label for="doc-gmail">Gmail</label>
+                                    <span class="field-meta">Contact &amp; registry ID</span>
+                                </div>
+                                <div class="input-icon-wrap input-soft">
+                                    <img src="assets/admin/428d9.svg" alt="" class="input-icon-left" width="15" height="12">
+                                    <input id="doc-gmail" type="email" placeholder="e.g., doctor@gmail.com" required>
+                                </div>
+                            </div>
+
+                            <div class="form-row-2">
+                                <div class="field-block">
                                     <label for="doc-password">Password</label>
-                                    <input id="doc-password" type="password" placeholder="Enter Password" required>
+                                    <div class="input-icon-wrap input-soft">
+                                        <img src="assets/admin/d1173.svg" alt="" class="input-icon-left" width="12" height="16">
+                                        <input id="doc-password" type="password" placeholder="Password" required>
+                                    </div>
                                 </div>
-                                <div class="form-group">
+                                <div class="field-block">
                                     <label for="doc-confirm-password">Confirm Password</label>
-                                    <input id="doc-confirm-password" type="password" placeholder="Confirm Password" required>
+                                    <div class="input-icon-wrap input-soft">
+                                        <img src="assets/admin/d8699.svg" alt="" class="input-icon-left" width="12" height="15">
+                                        <input id="doc-confirm-password" type="password" placeholder="Confirm" required>
+                                    </div>
                                 </div>
                             </div>
-                            <div class="form-group">
-                                <label for="doc-specialization">Expertise / Specialization</label>
-                                <input id="doc-specialization" type="text" list="specialization-suggestions" placeholder="e.g. Skin, Heart, Liver, Eyes" required>
-                                <datalist id="specialization-suggestions">
-                                    <option value="Skin"></option>
-                                    <option value="Heart"></option>
-                                    <option value="Liver"></option>
-                                    <option value="Eyes"></option>
-                                    <option value="Neurology"></option>
-                                    <option value="Orthopedics"></option>
-                                    <option value="Pediatrics"></option>
-                                    <option value="General Medicine"></option>
-                                </datalist>
+
+                            <div class="field-block">
+                                <div class="field-label-row">
+                                    <label for="doc-specialization">Expertise / Specialization</label>
+                                    <span class="field-meta-navy">Active Unit</span>
+                                </div>
+                                <div class="input-icon-wrap input-soft">
+                                    <img src="assets/admin/91072.svg" alt="" class="input-icon-left" width="17" height="12">
+                                    <input id="doc-specialization" type="text" list="specialization-suggestions" placeholder="e.g. Skin, Heart, Liver, Eyes" required>
+                                    <datalist id="specialization-suggestions">
+                                        <option value="Heart"></option>
+                                        <option value="Skin"></option>
+                                        <option value="Eyes"></option>
+                                        <option value="Liver"></option>
+                                        <option value="Neurology"></option>
+                                        <option value="Orthopedics"></option>
+                                        <option value="Pediatrics"></option>
+                                        <option value="General Medicine"></option>
+                                    </datalist>
+                                </div>
                             </div>
-                            <button type="submit" class="btn btn-primary btn-full">Add Doctor</button>
+
+                            <button type="submit" class="btn-navy btn-h44 btn-full">
+                                <img src="assets/admin/ea25f.svg" alt="" width="17" height="12">
+                                <span>+ Add Doctor</span>
+                            </button>
+
+                            <div class="form-footnote">
+                                <img src="assets/admin/b998c.svg" alt="" width="12" height="12">
+                                <span>Physician will receive automated login access instantly.</span>
+                            </div>
                         </form>
                     </div>
 
-                    <div class="panel">
-                        <div class="panel-header">
-                            <h3>Registered Doctors</h3>
-                            <span id="doctor-count-pill" class="count-pill">0 Doctors</span>
+                    <!-- Right: Registered Doctors List -->
+                    <div class="panel-card admin-list-card">
+                        <div class="roster-header">
+                            <div>
+                                <div class="roster-title-row">
+                                    <h2>Registered Doctors</h2>
+                                    <span id="doctor-count-pill" class="count-pill-soft">0 Doctors Listed</span>
+                                </div>
+                                <p class="roster-sub">Verified operational practitioners</p>
+                            </div>
+                            <div class="search-wrap">
+                                <img src="assets/admin/82bd4.svg" alt="" class="search-icon" width="14" height="14">
+                                <input id="admin-doctor-search" type="search" placeholder="Search specialty or name...">
+                            </div>
                         </div>
+
+                        <div id="admin-filter-bar" class="filter-bar">
+                            <span class="filter-label">FILTER:</span>
+                            <button type="button" class="filter-pill active" data-spec-filter="">All (0)</button>
+                        </div>
+
                         <div id="admin-doctors-empty" class="empty-state hidden">
                             No doctors added yet. Use the Add Doctors form to register specialists.
                         </div>
-                        <div class="table-wrap">
-                            <table id="admin-doctors-table" class="data-table">
-                                <thead>
-                                    <tr>
-                                        <th>Doctor Name</th>
-                                        <th>Gmail</th>
-                                        <th>Specialization</th>
-                                        <th>Action</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="admin-doctors-tbody"></tbody>
-                            </table>
+
+                        <div id="admin-doctors-list" class="doctor-roster-list"></div>
+
+                        <div class="panel-card-footer-shaded">
+                            <div class="footer-sync-note">
+                                <img src="assets/admin/e1fd0.svg" alt="" width="11" height="14">
+                                <span>Changes immediately sync with Appointment Booking Engine.</span>
+                            </div>
+                            <button id="btn-export-doctors-csv" type="button" class="export-link-btn">
+                                <span>Export Staff Audit CSV</span>
+                                <img src="assets/admin/3a23b.svg" alt="" width="9" height="9">
+                            </button>
                         </div>
                     </div>
                 </div>
             </section>
 
-            <!-- 5. Doctor Dashboard -->
+            <!-- 5. Doctor Schedule Manager -->
             <section id="view-doctor-dashboard" class="view hidden">
-                <div class="dashboard-header">
-                    <div>
-                        <h2 id="doctor-welcome">Doctor Dashboard</h2>
-                        <p id="doctor-specialty-subtitle" class="card-subtitle"></p>
+                <div class="profile-duty-bar">
+                    <div class="profile-duty-left">
+                        <div class="doc-avatar-wrap">
+                            <div id="doctor-initials-avatar" class="initials-circle-lg">DR</div>
+                            <span class="status-dot-avatar"></span>
+                        </div>
+                        <div>
+                            <div class="profile-name-row">
+                                <h1 id="doctor-welcome">Welcome, Doctor</h1>
+                                <span id="doctor-specialty-pill" class="spec-badge-blue">Specialist</span>
+                            </div>
+                            <div class="profile-meta-row">
+                                <img src="assets/doctor/e81b8.svg" alt="" width="12" height="12">
+                                <span>Outpatient Clinic</span>
+                                <span class="sep-dot">&bull;</span>
+                                <span>Clinical Schedule Portal</span>
+                                <span class="sep-dot">&bull;</span>
+                                <span id="doctor-id-tag">Staff ID: DOC-01</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="profile-duty-right">
+                        <span class="shift-pill">
+                            <img src="assets/doctor/689a0.svg" alt="" width="14" height="14">
+                            <span>Shift: 09:00 AM - 06:00 PM</span>
+                        </span>
+                        <button type="button" class="btn-logout-tint" data-logout>
+                            <img src="assets/admin/25731.svg" alt="" width="12" height="12">
+                            <span>Logout</span>
+                        </button>
                     </div>
                 </div>
 
-                <div class="dashboard-grid">
-                    <div class="panel">
-                        <h3>Publish Available Slot</h3>
-                        <div id="doctor-slot-alert" class="alert hidden" role="alert"></div>
-                        <form id="form-doctor-slot" novalidate>
-                            <div class="form-group">
-                                <label for="doctor-slot-date">Select Date (Day / Month / Year)</label>
+                <!-- 4 Quick Vital Ticker Cards -->
+                <div class="metric-grid-4">
+                    <div class="ticker-card">
+                        <div>
+                            <div class="ticker-label">TOTAL PUBLISHED SLOTS</div>
+                            <div id="doc-stat-total" class="ticker-value">0 Windows</div>
+                        </div>
+                        <div class="ticker-icon ticker-icon-slate">
+                            <img src="assets/doctor/c02ee.svg" alt="" width="15" height="15">
+                        </div>
+                    </div>
+                    <div class="ticker-card">
+                        <div>
+                            <div class="ticker-label ticker-label-green">OPEN &amp; BOOKABLE</div>
+                            <div id="doc-stat-open" class="ticker-value ticker-value-green">0 Available</div>
+                        </div>
+                        <div class="ticker-icon ticker-icon-green">
+                            <img src="assets/doctor/e6c33.svg" alt="" width="15" height="17">
+                        </div>
+                    </div>
+                    <div class="ticker-card">
+                        <div>
+                            <div class="ticker-label ticker-label-red">CONFIRMED PATIENTS</div>
+                            <div id="doc-stat-booked" class="ticker-value">0 Booked</div>
+                        </div>
+                        <div class="ticker-icon ticker-icon-red">
+                            <img src="assets/doctor/632d3.svg" alt="" width="18" height="14">
+                        </div>
+                    </div>
+                    <div class="ticker-card">
+                        <div>
+                            <div class="ticker-label">NEXT CONSULTATION</div>
+                            <div id="doc-stat-next" class="ticker-value ticker-value-navy">—</div>
+                        </div>
+                        <div class="ticker-icon ticker-icon-blue">
+                            <img src="assets/doctor/b4bc1.svg" alt="" width="15" height="18">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Publish Available 15-Minute Slot Card -->
+                <div class="panel-card">
+                    <div class="section-head-between">
+                        <div>
+                            <div class="head-dot-row">
+                                <span class="dot-navy-md"></span>
+                                <h2>Publish Available 15-Minute Slot</h2>
+                            </div>
+                            <p class="head-sub">Add clinical consultation windows for patient booking</p>
+                        </div>
+                        <span class="sync-pill">
+                            <img src="assets/doctor/b0dfa.svg" alt="" width="10" height="10">
+                            <span>Auto-synchronized with OPD Central</span>
+                        </span>
+                    </div>
+
+                    <div id="doctor-slot-alert" class="clinical-alert hidden" role="alert"></div>
+
+                    <form id="form-doctor-slot" class="slot-publish-grid" novalidate>
+                        <div class="field-block col-4">
+                            <label for="doctor-slot-date">Select Consultation Date (Day / Month / Year)</label>
+                            <div class="input-icon-wrap input-soft input-rounded-lg">
+                                <img src="assets/doctor/974aa.svg" alt="" class="input-icon-left" width="14" height="15">
                                 <input id="doctor-slot-date" type="date" required>
                             </div>
-                            <div class="form-group">
-                                <label for="doctor-time-slot">15-Minute Time Slot (9:00 AM - 6:00 PM)</label>
+                        </div>
+
+                        <div class="field-block col-5">
+                            <label for="doctor-time-slot">Select 15-Minute Time Slot (9:00 AM - 6:00 PM)</label>
+                            <div class="input-icon-wrap input-soft input-rounded-lg">
+                                <img src="assets/doctor/a064d.svg" alt="" class="input-icon-left" width="15" height="15">
                                 <select id="doctor-time-slot" required></select>
                             </div>
-                            <button type="submit" class="btn btn-primary btn-full">Publish Slot</button>
-                        </form>
+                        </div>
+
+                        <div class="col-3 slot-submit-col">
+                            <button type="submit" class="btn-navy btn-h40 btn-rounded-lg btn-full">
+                                <img src="assets/doctor/8efda.svg" alt="" width="12" height="12">
+                                <span>+ Add Slot</span>
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="helper-note-line">
+                        <img src="assets/doctor/854e8.svg" alt="" width="14" height="14">
+                        <span>Slots published here immediately appear in the patient booking system.</span>
+                    </div>
+                </div>
+
+                <!-- Your Published Slots Table Card -->
+                <div class="panel-card">
+                    <div class="section-head-between">
+                        <div>
+                            <div class="head-dot-row">
+                                <h2>Your Published Slots</h2>
+                                <span id="doctor-slot-summary-pill" class="slot-summary-pill">
+                                    <span class="dot-green-dark-xs"></span>
+                                    <span id="doc-pill-avail">0 Available</span>
+                                    <span class="sep-dot">&bull;</span>
+                                    <span class="dot-red-xs"></span>
+                                    <span id="doc-pill-booked">0 Booked</span>
+                                </span>
+                            </div>
+                            <p class="head-sub">Manage and audit patient consultation appointments</p>
+                        </div>
+                        <div class="seg-tabs-sm" role="tablist">
+                            <button type="button" class="seg-tab active" data-doc-filter="all">All Upcoming</button>
+                            <button type="button" class="seg-tab" data-doc-filter="available">Available</button>
+                            <button type="button" class="seg-tab" data-doc-filter="booked">Booked</button>
+                        </div>
                     </div>
 
-                    <div class="panel">
-                        <div class="panel-header">
-                            <h3>My Published Slots</h3>
-                            <span id="doctor-slot-count" class="count-pill">0 Slots</span>
+                    <div id="doctor-slots-empty" class="empty-state hidden">
+                        You have not published any slots yet. Select a date and 15-minute slot above to publish availability.
+                    </div>
+
+                    <div class="table-wrap">
+                        <table id="doctor-slots-table" class="clinical-table">
+                            <thead>
+                                <tr>
+                                    <th>DATE</th>
+                                    <th>15-MINUTE TIME SLOT</th>
+                                    <th>STATUS</th>
+                                    <th>PATIENT DETAILS</th>
+                                    <th class="text-right">ACTION</th>
+                                </tr>
+                            </thead>
+                            <tbody id="doctor-slots-tbody"></tbody>
+                        </table>
+                    </div>
+
+                    <div class="table-card-footer">
+                        <div class="footer-sync-note">
+                            <img src="assets/doctor/9980c.svg" alt="" width="14" height="14">
+                            <span>Patients receive instant confirmation once a slot is booked.</span>
                         </div>
-                        <div id="doctor-slots-empty" class="empty-state hidden">
-                            You have not published any slots yet. Select a date and 15-minute slot to publish availability.
-                        </div>
-                        <div class="table-wrap">
-                            <table id="doctor-slots-table" class="data-table">
-                                <thead>
-                                    <tr>
-                                        <th>Date</th>
-                                        <th>Time Slot</th>
-                                        <th>Status</th>
-                                        <th>Patient</th>
-                                        <th>Action</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="doctor-slots-tbody"></tbody>
-                            </table>
+                        <div class="footer-btn-group">
+                            <button id="btn-print-doctor-sheet" type="button" class="btn-soft-gray">Print Day Sheet</button>
+                            <button id="btn-export-doctor-csv" type="button" class="btn-soft-blue">Export Schedule (.CSV)</button>
                         </div>
                     </div>
                 </div>
             </section>
 
-            <!-- 6. Patient Dashboard -->
+            <!-- 6. Patient Booking Dashboard -->
             <section id="view-patient-dashboard" class="view hidden">
-                <div class="dashboard-header">
-                    <div>
-                        <h2 id="patient-welcome">Patient Dashboard</h2>
-                        <p class="card-subtitle">Choose a specialist type, then pick an available date and 15-minute time slot.</p>
+                <div class="profile-duty-bar">
+                    <div class="profile-duty-left">
+                        <div id="patient-initials-avatar" class="patient-initials-lg">PT</div>
+                        <div>
+                            <div class="profile-name-row">
+                                <h1 id="patient-welcome">Welcome, Patient</h1>
+                                <span id="patient-id-badge" class="mrn-pill-soft">PT-0001</span>
+                            </div>
+                            <div class="profile-meta-row">
+                                <img src="assets/patient/8b4b4.svg" alt="" width="15" height="14">
+                                <span>Active Health Plan:</span>
+                                <strong class="plan-name">Comprehensive Care Gold</strong>
+                                <span class="sep-dot">&bull;</span>
+                                <span class="tier-pill">Tier-1 Coverage</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="profile-duty-right">
+                        <button type="button" id="btn-patient-refresh" class="btn-soft-gray">
+                            <img src="assets/patient/26937.svg" alt="" width="14" height="14">
+                            <span>Refresh Slots</span>
+                        </button>
+                        <button type="button" class="btn-soft-gray btn-logout-red" data-logout>
+                            <img src="assets/admin/25731.svg" alt="" width="12" height="12">
+                            <span>Logout</span>
+                        </button>
                     </div>
                 </div>
 
-                <div class="dashboard-grid">
-                    <div class="panel">
-                        <h3>Book an Appointment</h3>
-                        <div id="patient-booking-alert" class="alert hidden" role="alert"></div>
-                        <form id="form-patient-book" novalidate>
-                            <div class="form-group">
-                                <label for="patient-specialization">1. Select Specialist Type</label>
-                                <select id="patient-specialization" required>
-                                    <option value="">-- Select Specialist --</option>
-                                </select>
-                                <small id="patient-spec-hint" class="field-hint"></small>
+                <!-- Top Card: Dynamic Outpatient Booking -->
+                <div class="panel-card panel-card-lg">
+                    <div class="section-head-between">
+                        <div>
+                            <div class="head-dot-row">
+                                <div class="book-icon-square">
+                                    <img src="assets/patient/c7174.svg" alt="" width="15" height="17">
+                                </div>
+                                <h2>Book an Outpatient Consultation</h2>
                             </div>
-
-                            <div class="form-group">
-                                <label for="patient-slot-date">2. Select Available Date (Day / Month / Year)</label>
-                                <select id="patient-slot-date" disabled required>
-                                    <option value="">-- Select Date --</option>
-                                </select>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="patient-time-slot">3. Select 15-Minute Time Slot</label>
-                                <select id="patient-time-slot" disabled required>
-                                    <option value="">-- Select Time Slot --</option>
-                                </select>
-                            </div>
-
-                            <div id="selected-slot-preview" class="slot-preview hidden"></div>
-
-                            <button id="btn-book-slot" type="submit" class="btn btn-primary btn-full" disabled>
-                                Book Appointment
-                            </button>
-                        </form>
+                            <p class="head-sub">Find registered specialist physicians and reserve an immediate 15-minute slot</p>
+                        </div>
+                        <span class="gateway-pill">
+                            <span class="dot-green"></span>
+                            <span class="sync-green-text">Real-Time Sync Active</span>
+                        </span>
                     </div>
 
-                    <div class="panel">
-                        <div class="panel-header">
-                            <h3>My Booked Appointments</h3>
-                            <span id="patient-booking-count" class="count-pill">0 Booked</span>
+                    <div id="patient-booking-alert" class="clinical-alert hidden" role="alert"></div>
+
+                    <form id="form-patient-book" class="booking-form-wrap" novalidate>
+                        <div class="booking-controls-grid">
+                            <!-- First Control: Dynamic Specialist Dropdown -->
+                            <div class="field-block">
+                                <div class="field-label-row">
+                                    <label for="patient-specialization">1. Select Doctor Specialization</label>
+                                </div>
+                                <div class="input-icon-wrap input-soft">
+                                    <select id="patient-specialization" class="select-plain" required>
+                                        <option value="">-- Select Specialist --</option>
+                                    </select>
+                                </div>
+                                <div class="field-hint-line">
+                                    <img src="assets/patient/8fe09.svg" alt="" width="12" height="12">
+                                    <span id="patient-spec-hint">Dynamically populated from registered doctors</span>
+                                </div>
+                            </div>
+
+                            <!-- Second Control: Dynamic Available Date & 15-Minute Time Slot -->
+                            <div class="field-block">
+                                <div class="field-label-row">
+                                    <label for="patient-slot-date">2. Select Available Date (Day / Month / Year)</label>
+                                    <span id="patient-avail-count" class="field-meta-navy">0 slots available</span>
+                                </div>
+                                <div class="input-icon-wrap input-soft">
+                                    <img src="assets/patient/0d3ff.svg" alt="" class="input-icon-left" width="14" height="15">
+                                    <select id="patient-slot-date" disabled required>
+                                        <option value="">-- Select Date --</option>
+                                    </select>
+                                </div>
+                                <div class="field-hint-line">
+                                    <img src="assets/patient/56328.svg" alt="" width="12" height="12">
+                                    <span>Only dates with unbooked specialist slots appear</span>
+                                </div>
+                            </div>
+
+                            <div class="field-block">
+                                <div class="field-label-row">
+                                    <label for="patient-time-slot">3. Select Available 15-Minute Timing</label>
+                                </div>
+                                <div class="input-icon-wrap input-soft">
+                                    <img src="assets/doctor/a064d.svg" alt="" class="input-icon-left" width="15" height="15">
+                                    <select id="patient-time-slot" disabled required>
+                                        <option value="">-- Select Time Slot --</option>
+                                    </select>
+                                </div>
+                                <div class="field-hint-line">
+                                    <img src="assets/patient/56328.svg" alt="" width="12" height="12">
+                                    <span>Duration: 15-minute diagnostic consultation</span>
+                                </div>
+                            </div>
                         </div>
-                        <div id="patient-bookings-empty" class="empty-state hidden">
-                            No appointments booked yet. Select a specialist and available slot to book.
+
+                        <div id="selected-slot-preview" class="selected-slot-pill hidden"></div>
+
+                        <button id="btn-book-slot" type="submit" class="btn-navy btn-h48 btn-rounded-lg btn-full" disabled>
+                            <img src="assets/patient/975c3.svg" alt="" width="12" height="15">
+                            <span>Confirm &amp; Book Slot</span>
+                        </button>
+
+                        <div class="reservation-notice-box">
+                            <img src="assets/patient/c2d4a.svg" alt="" width="17" height="19">
+                            <p>
+                                <strong>Real-time Reservation Notice:</strong> Booked slots are immediately locked and permanently removed from availability for other patients to prevent double-booking. Arrive 10 minutes prior to appointment time.
+                            </p>
                         </div>
-                        <div class="table-wrap">
-                            <table id="patient-bookings-table" class="data-table">
-                                <thead>
-                                    <tr>
-                                        <th>Doctor</th>
-                                        <th>Specialist</th>
-                                        <th>Date</th>
-                                        <th>Time Slot</th>
-                                        <th>Status</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="patient-bookings-tbody"></tbody>
-                            </table>
+                    </form>
+                </div>
+
+                <!-- Bottom Card: My Confirmed Appointments -->
+                <div class="panel-card">
+                    <div class="section-head-between">
+                        <div>
+                            <h2 class="section-heading-lg">My Confirmed Appointments</h2>
+                            <p class="head-sub">Manage and track your active consultations</p>
                         </div>
+                        <div class="seg-tabs-sm">
+                            <span id="patient-booking-count" class="seg-tab active">Upcoming (0)</span>
+                        </div>
+                    </div>
+
+                    <div id="patient-bookings-empty" class="empty-state hidden">
+                        No appointments booked yet. Select a specialist, date, and 15-minute time slot above to confirm your visit.
+                    </div>
+
+                    <div id="patient-bookings-list" class="confirmed-cards-list"></div>
+
+                    <div class="table-card-footer">
+                        <div class="footer-sync-note">
+                            <img src="assets/patient/6ea4a.svg" alt="" width="14" height="14">
+                            <span>Pre-consultation vitals check is available 15 minutes before your time slot.</span>
+                        </div>
+                        <span class="campus-link">
+                            <span>Apex Health Outpatient Wing</span>
+                            <img src="assets/patient/06167.svg" alt="" width="11" height="11">
+                        </span>
                     </div>
                 </div>
             </section>
         </main>
+    </div>
+
+    <!-- Modal: Booking Confirmation Slip / Receipt (Inspired by Figma Screen 9) -->
+    <div id="receipt-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="receipt-modal-title">
+        <div class="modal-card">
+            <div class="modal-top-bar"></div>
+            <div class="modal-body">
+                <div class="modal-head">
+                    <div>
+                        <span class="receipt-status-pill">
+                            <span class="dot-green"></span>
+                            <span>CONFIRMED IN EMR SYSTEM</span>
+                        </span>
+                        <h3 id="receipt-modal-title">Consultation Confirmed &amp; Slot Reserved</h3>
+                    </div>
+                    <button type="button" id="btn-close-receipt" class="modal-close-btn" aria-label="Close">&times;</button>
+                </div>
+                <div id="receipt-details" class="receipt-grid"></div>
+                <div class="modal-actions">
+                    <button type="button" id="btn-print-receipt" class="btn-navy btn-h40">Print Appointment Slip</button>
+                    <button type="button" id="btn-done-receipt" class="btn-soft-gray">Done</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Quick Help / Clinical Services Info -->
+    <div id="info-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="info-modal-title">
+        <div class="modal-card modal-card-sm">
+            <div class="modal-body">
+                <div class="modal-head">
+                    <h3 id="info-modal-title">Hospital Information</h3>
+                    <button type="button" id="btn-close-info" class="modal-close-btn" aria-label="Close">&times;</button>
+                </div>
+                <p id="info-modal-body" class="info-modal-copy"></p>
+                <div class="modal-actions">
+                    <button type="button" id="btn-ok-info" class="btn-navy btn-h40">Got it</button>
+                </div>
+            </div>
+        </div>
     </div>
 
     <script src="app.js"></script>
