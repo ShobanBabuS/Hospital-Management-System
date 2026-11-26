@@ -437,19 +437,15 @@ code {
     text-transform: uppercase;
 }
 
-.landing-split-grid {
-    display: grid;
-    grid-template-columns: 1.25fr 0.85fr;
-    gap: 32px;
-    align-items: center;
-    margin: auto 0;
-}
-
-.hero-left-col {
+.landing-hero-stack {
+    max-width: 820px;
+    width: 100%;
+    margin: auto;
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
-    gap: 18px;
+    align-items: center;
+    text-align: center;
+    gap: 20px;
 }
 
 .clinical-pill {
@@ -664,153 +660,6 @@ code {
     width: 1px;
     height: 30px;
     background: var(--border-soft);
-}
-
-/* Right Showcase Card */
-.showcase-card {
-    background: #ffffff;
-    border: 1px solid var(--border-soft);
-    border-radius: 20px;
-    box-shadow: var(--shadow-hero);
-    padding: 24px;
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-}
-
-.showcase-top-band {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 12px;
-    padding-bottom: 16px;
-    border-bottom: 1px solid var(--bg-soft);
-}
-
-.showcase-emblem-row {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
-.portal-emblem-box {
-    position: relative;
-    width: 48px;
-    height: 48px;
-    border-radius: 12px;
-    background: var(--bg-soft);
-    display: grid;
-    place-items: center;
-    flex-shrink: 0;
-}
-
-.emblem-verified-badge {
-    position: absolute;
-    bottom: -3px;
-    right: -3px;
-    width: 16px;
-    height: 16px;
-    border-radius: 9999px;
-    background: var(--green-check);
-    display: grid;
-    place-items: center;
-    box-shadow: 0 0 0 2px #ffffff;
-}
-
-.showcase-kicker {
-    font-size: 10.5px;
-    font-weight: 700;
-    letter-spacing: 0.55px;
-    color: var(--text-slate);
-}
-
-.showcase-heading {
-    font-family: var(--font-display);
-    font-size: 18px;
-    font-weight: 700;
-    color: var(--text-primary);
-}
-
-.showcase-metrics-stack {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-}
-
-.showcase-row {
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-    padding: 12px;
-    border-radius: 12px;
-    background: var(--bg-ivory);
-    border: 1px solid var(--bg-muted);
-}
-
-.showcase-step {
-    font-family: var(--font-mono);
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--navy-deep);
-    background: var(--blue-tint);
-    border-radius: 8px;
-    padding: 4px 8px;
-    flex-shrink: 0;
-}
-
-.showcase-row strong {
-    display: block;
-    font-size: 13.5px;
-    font-weight: 700;
-    color: var(--text-primary);
-    margin-bottom: 2px;
-}
-
-.showcase-row p {
-    font-size: 12px;
-    line-height: 17px;
-    color: var(--text-slate);
-}
-
-.showcase-row code {
-    font-family: var(--font-mono);
-    font-size: 11px;
-    font-weight: 600;
-    color: var(--navy-deep);
-    background: var(--bg-soft);
-    padding: 1px 6px;
-    border-radius: 5px;
-    white-space: nowrap;
-}
-
-.showcase-rx-preview {
-    background: var(--bg-soft);
-    border-radius: 12px;
-    padding: 12px 14px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-}
-
-.showcase-rx-label {
-    font-size: 10.5px;
-    font-weight: 700;
-    letter-spacing: 0.45px;
-    text-transform: uppercase;
-    color: var(--text-slate);
-}
-
-.showcase-rx-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 10px;
-}
-
-.showcase-rx-caption {
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--text-secondary);
 }
 
 .operational-banner {
@@ -3347,7 +3196,6 @@ code {
 
 /* Responsive Breakpoints */
 @media (max-width: 1080px) {
-    .landing-split-grid,
     .admin-workspace-grid,
     .dual-auth-grid,
     .booking-controls-grid {
