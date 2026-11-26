@@ -1,7 +1,9 @@
 package com.hospital.controller;
 
+import com.hospital.dto.Dtos.CreatePrescriptionRequest;
 import com.hospital.dto.Dtos.CreateSlotRequest;
 import com.hospital.dto.Dtos.DoctorSlotDto;
+import com.hospital.dto.Dtos.PrescriptionDto;
 import com.hospital.entity.UserSession;
 import com.hospital.service.AuthService;
 import com.hospital.service.DoctorService;
@@ -65,5 +67,38 @@ public class DoctorController {
         UserSession session = authService.requireRole(authHeader, tokenHeader, "DOCTOR");
         doctorService.deleteUnbookedSlot(session.getUserId(), slotId);
         return Map.of("message", "Slot deleted");
+    }
+
+    @GetMapping("/slots/{slotId}/prescriptions")
+    public List<PrescriptionDto> getSlotPrescriptions(
+            @RequestHeader(value = "Authorization", required = false) String authHeader,
+            @RequestHeader(value = "X-Auth-Token", required = false) String tokenHeader,
+            @PathVariable Long slotId
+    ) {
+        UserSession session = authService.requireRole(authHeader, tokenHeader, "DOCTOR");
+        return doctorService.getSlotPrescriptions(session.getUserId(), slotId);
+    }
+
+    @PostMapping("/slots/{slotId}/prescriptions")
+    public ResponseEntity<PrescriptionDto> addPrescription(
+            @RequestHeader(value = "Authorization", required = false) String authHeader,
+            @RequestHeader(value = "X-Auth-Token", required = false) String tokenHeader,
+            @PathVariable Long slotId,
+            @RequestBody CreatePrescriptionRequest request
+    ) {
+        UserSession session = authService.requireRole(authHeader, tokenHeader, "DOCTOR");
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(doctorService.addPrescription(session.getUserId(), slotId, request));
+    }
+
+    @DeleteMapping("/prescriptions/{prescriptionId}")
+    public Map<String, String> deletePrescription(
+            @RequestHeader(value = "Authorization", required = false) String authHeader,
+            @RequestHeader(value = "X-Auth-Token", required = false) String tokenHeader,
+            @PathVariable Long prescriptionId
+    ) {
+        UserSession session = authService.requireRole(authHeader, tokenHeader, "DOCTOR");
+        doctorService.deletePrescription(session.getUserId(), prescriptionId);
+        return Map.of("message", "Prescription deleted");
     }
 }

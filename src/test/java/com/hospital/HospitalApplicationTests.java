@@ -218,6 +218,7 @@ class HospitalApplicationTests {
                 "timeSlot", "10:00 AM - 10:15 AM"
         ), liverDoctorToken);
         assertThat(liverSlotRes.statusCode()).isEqualTo(201);
+        long liverSlotId = objectMapper.readTree(liverSlotRes.body()).get("id").asLong();
 
         // 7. Patient dynamic specialist dropdown and exclusive slot booking
         HttpResponse<String> specsRes = get("/api/patient/specializations", p1Token);
@@ -254,8 +255,79 @@ class HospitalApplicationTests {
         assertThat(docSlots.get(0).get("booked").asBoolean()).isTrue();
         assertThat(docSlots.get(0).get("bookedByPatientName").asString()).isEqualTo("Rohan");
         assertThat(docSlots.get(1).get("booked").asBoolean()).isFalse();
+        long unbookedSlotId = docSlots.get(1).get("id").asLong();
 
-        // 8. Admin stats and removing Liver doctor -> removes doctor & slots and updates patient specializations
+        // 7b. Doctor Prescription workflow (Morning / Afternoon / Night 1 0 1 format)
+        // Reject prescription on unbooked slot and zero-dose 0 0 0
+        HttpResponse<String> unbookedRx = post("/api/doctor/slots/" + unbookedSlotId + "/prescriptions", Map.of(
+                "medicineName", "Paracetamol",
+                "morningCount", 1,
+                "afternoonCount", 0,
+                "nightCount", 1,
+                "notes", "After food"
+        ), doctorToken);
+        assertThat(unbookedRx.statusCode()).isEqualTo(400);
+
+        HttpResponse<String> zeroDoseRx = post("/api/doctor/slots/" + slot1Id + "/prescriptions", Map.of(
+                "medicineName", "Paracetamol",
+                "morningCount", 0,
+                "afternoonCount", 0,
+                "nightCount", 0,
+                "notes", ""
+        ), doctorToken);
+        assertThat(zeroDoseRx.statusCode()).isEqualTo(400);
+
+        // Add multiple tablets for Patient 1's booked slot
+        HttpResponse<String> rx1Res = post("/api/doctor/slots/" + slot1Id + "/prescriptions", Map.of(
+                "medicineName", "Paracetamol 500mg",
+                "morningCount", 1,
+                "afternoonCount", 0,
+                "nightCount", 1,
+                "notes", "After food"
+        ), doctorToken);
+        assertThat(rx1Res.statusCode()).isEqualTo(201);
+        JsonNode rx1Node = objectMapper.readTree(rx1Res.body());
+        assertThat(rx1Node.get("scheduleFormat").asString()).isEqualTo("1 0 1");
+
+        HttpResponse<String> rx2Res = post("/api/doctor/slots/" + slot1Id + "/prescriptions", Map.of(
+                "medicineName", "Vitamin D3",
+                "morningCount", 1,
+                "afternoonCount", 1,
+                "nightCount", 0,
+                "notes", ""
+        ), doctorToken);
+        assertThat(rx2Res.statusCode()).isEqualTo(201);
+        long rx2Id = objectMapper.readTree(rx2Res.body()).get("id").asLong();
+
+        // Doctor slot list reflects prescriptionCount = 2
+        JsonNode docSlotsWithRx = objectMapper.readTree(get("/api/doctor/slots", doctorToken).body());
+        assertThat(docSlotsWithRx.get(0).get("prescriptionCount").asInt()).isEqualTo(2);
+
+        // Patient 1 sees both prescriptions; Patient 2 sees none
+        JsonNode p1RxList = objectMapper.readTree(get("/api/patient/prescriptions", p1Token).body());
+        assertThat(p1RxList.size()).isEqualTo(2);
+        assertThat(p1RxList.get(0).get("medicineName").asString()).isEqualTo("Paracetamol 500mg");
+        assertThat(p1RxList.get(0).get("scheduleFormat").asString()).isEqualTo("1 0 1");
+        assertThat(p1RxList.get(1).get("scheduleFormat").asString()).isEqualTo("1 1 0");
+
+        JsonNode p2RxBefore = objectMapper.readTree(get("/api/patient/prescriptions", p2Token).body());
+        assertThat(p2RxBefore.size()).isEqualTo(0);
+
+        // Doctor removes second tablet -> Patient 1 sees 1 prescription remaining
+        assertThat(delete("/api/doctor/prescriptions/" + rx2Id, doctorToken).statusCode()).isEqualTo(200);
+        assertThat(objectMapper.readTree(get("/api/patient/prescriptions", p1Token).body()).size()).isEqualTo(1);
+
+        // Patient 2 books liver slot & receives prescription -> verify Admin removing doctor cascades prescriptions cleanly
+        assertThat(post("/api/patient/book/" + liverSlotId, null, p2Token).statusCode()).isEqualTo(200);
+        assertThat(post("/api/doctor/slots/" + liverSlotId + "/prescriptions", Map.of(
+                "medicineName", "Ursodiol",
+                "morningCount", 1,
+                "afternoonCount", 0,
+                "nightCount", 1,
+                "notes", "Before sleep"
+        ), liverDoctorToken).statusCode()).isEqualTo(201);
+
+        // 8. Admin stats and removing Liver doctor -> removes doctor, slots & prescriptions and updates specializations
         HttpResponse<String> adminStatsRes = get("/api/admin/stats", adminToken);
         assertThat(adminStatsRes.statusCode()).isEqualTo(200);
         assertThat(objectMapper.readTree(adminStatsRes.body()).get("totalDoctors").asInt()).isEqualTo(3);

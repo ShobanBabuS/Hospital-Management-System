@@ -2,6 +2,7 @@ package com.hospital.controller;
 
 import com.hospital.dto.Dtos.AvailableScheduleResponse;
 import com.hospital.dto.Dtos.PatientBookingDto;
+import com.hospital.dto.Dtos.PrescriptionDto;
 import com.hospital.entity.UserSession;
 import com.hospital.service.AuthService;
 import com.hospital.service.PatientService;
@@ -62,5 +63,14 @@ public class PatientController {
     ) {
         UserSession session = authService.requireRole(authHeader, tokenHeader, "PATIENT");
         return patientService.getMyBookings(session.getUserId());
+    }
+
+    @GetMapping("/prescriptions")
+    public List<PrescriptionDto> getMyPrescriptions(
+            @RequestHeader(value = "Authorization", required = false) String authHeader,
+            @RequestHeader(value = "X-Auth-Token", required = false) String tokenHeader
+    ) {
+        UserSession session = authService.requireRole(authHeader, tokenHeader, "PATIENT");
+        return patientService.getMyPrescriptions(session.getUserId());
     }
 }

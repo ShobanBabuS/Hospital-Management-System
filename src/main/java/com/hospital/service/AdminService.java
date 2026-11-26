@@ -8,6 +8,7 @@ import com.hospital.exception.ApiException;
 import com.hospital.repository.AppointmentSlotRepository;
 import com.hospital.repository.DoctorRepository;
 import com.hospital.repository.PatientRepository;
+import com.hospital.repository.PrescriptionRepository;
 import com.hospital.repository.UserSessionRepository;
 import com.hospital.util.PasswordUtil;
 import org.springframework.http.HttpStatus;
@@ -26,17 +27,20 @@ public class AdminService {
     private final DoctorRepository doctorRepository;
     private final PatientRepository patientRepository;
     private final AppointmentSlotRepository slotRepository;
+    private final PrescriptionRepository prescriptionRepository;
     private final UserSessionRepository sessionRepository;
 
     public AdminService(
             DoctorRepository doctorRepository,
             PatientRepository patientRepository,
             AppointmentSlotRepository slotRepository,
+            PrescriptionRepository prescriptionRepository,
             UserSessionRepository sessionRepository
     ) {
         this.doctorRepository = doctorRepository;
         this.patientRepository = patientRepository;
         this.slotRepository = slotRepository;
+        this.prescriptionRepository = prescriptionRepository;
         this.sessionRepository = sessionRepository;
     }
 
@@ -110,6 +114,7 @@ public class AdminService {
         Doctor doctor = doctorRepository.findById(doctorId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Doctor not found"));
         sessionRepository.deleteByRoleAndUserId("DOCTOR", doctorId);
+        prescriptionRepository.deleteByDoctorId(doctorId);
         slotRepository.deleteByDoctorId(doctorId);
         doctorRepository.delete(doctor);
     }

@@ -3,12 +3,14 @@ package com.hospital.service;
 import com.hospital.dto.Dtos.AvailableScheduleResponse;
 import com.hospital.dto.Dtos.AvailableSlotDto;
 import com.hospital.dto.Dtos.PatientBookingDto;
+import com.hospital.dto.Dtos.PrescriptionDto;
 import com.hospital.entity.AppointmentSlot;
 import com.hospital.entity.Patient;
 import com.hospital.exception.ApiException;
 import com.hospital.repository.AppointmentSlotRepository;
 import com.hospital.repository.DoctorRepository;
 import com.hospital.repository.PatientRepository;
+import com.hospital.repository.PrescriptionRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,15 +23,18 @@ public class PatientService {
     private final DoctorRepository doctorRepository;
     private final PatientRepository patientRepository;
     private final AppointmentSlotRepository slotRepository;
+    private final PrescriptionRepository prescriptionRepository;
 
     public PatientService(
             DoctorRepository doctorRepository,
             PatientRepository patientRepository,
-            AppointmentSlotRepository slotRepository
+            AppointmentSlotRepository slotRepository,
+            PrescriptionRepository prescriptionRepository
     ) {
         this.doctorRepository = doctorRepository;
         this.patientRepository = patientRepository;
         this.slotRepository = slotRepository;
+        this.prescriptionRepository = prescriptionRepository;
     }
 
     @Transactional(readOnly = true)
@@ -97,6 +102,14 @@ public class PatientService {
                         s.getSlotDate(),
                         s.getTimeSlot()
                 ))
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<PrescriptionDto> getMyPrescriptions(Long patientId) {
+        verifyPatientExists(patientId);
+        return prescriptionRepository.findByPatientIdDetailed(patientId).stream()
+                .map(DoctorService::toPrescriptionDto)
                 .toList();
     }
 

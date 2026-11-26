@@ -49,7 +49,34 @@ public final class Dtos {
             String slotDate,
             String timeSlot,
             boolean booked,
-            String bookedByPatientName
+            String bookedByPatientName,
+            long prescriptionCount
+    ) {
+    }
+
+    public record CreatePrescriptionRequest(
+            String medicineName,
+            int morningCount,
+            int afternoonCount,
+            int nightCount,
+            String notes
+    ) {
+    }
+
+    public record PrescriptionDto(
+            Long id,
+            Long slotId,
+            String doctorName,
+            String specialization,
+            String patientName,
+            String slotDate,
+            String timeSlot,
+            String medicineName,
+            int morningCount,
+            int afternoonCount,
+            int nightCount,
+            String scheduleFormat,
+            String notes
     ) {
     }
 
