@@ -731,19 +731,6 @@ code {
     color: var(--text-primary);
 }
 
-.showcase-live-badge {
-    background: var(--green-badge);
-    color: var(--green-deep);
-    border-radius: 9999px;
-    padding: 4px 10px;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 11px;
-    font-weight: 700;
-    white-space: nowrap;
-}
-
 .showcase-metrics-stack {
     display: flex;
     flex-direction: column;
