@@ -3,10 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Apex Health — Hospital Management System</title>
+    <title>Apex Health — Clinical Sanctuary &amp; Hospital Management</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -15,8 +15,8 @@
         <div class="header-inner">
             <div class="header-brand" id="brand-home-trigger" role="button" tabindex="0">
                 <div class="emblem-mark" aria-hidden="true">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                        <rect x="2" y="2" width="20" height="20" rx="6" fill="#00355f"/>
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                        <rect x="1.5" y="1.5" width="21" height="21" rx="6" fill="#0f4c45"/>
                         <path d="M12 7v10M7 12h10" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
                     </svg>
                 </div>
@@ -84,31 +84,21 @@
                     </div>
                 </div>
 
-                <!-- Centered Entrance Card -->
-                <div class="entrance-card-wrap">
-                    <div class="entrance-glow" aria-hidden="true"></div>
-                    <div class="entrance-card">
-                        <div class="entrance-header">
-                            <div class="portal-emblem-box">
-                                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                                    <rect x="2" y="2" width="20" height="20" rx="6" fill="#00355f"/>
-                                    <path d="M12 7v10M7 12h10" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
-                                </svg>
-                                <span class="emblem-verified-badge" aria-hidden="true">
-                                    <img src="assets/landing/de595.svg" alt="" width="8" height="6">
-                                </span>
-                            </div>
-
-                            <div class="clinical-pill">
-                                <img src="assets/landing/0f7bd.svg" alt="" width="12" height="12">
-                                <span>CLINICAL CARE PORTAL</span>
-                            </div>
-
-                            <h1 class="entrance-title">Hospital Management System</h1>
-                            <p class="entrance-subtitle">
-                                Select your credentialed portal to continue into centralized clinical workflows, patient records, and diagnostics.
-                            </p>
+                <!-- Asymmetric Split Editorial Portal Hero -->
+                <div class="landing-split-grid">
+                    <!-- Left Column: Headline, Entry Cards & Live Facility Vitals -->
+                    <div class="hero-left-col">
+                        <div class="clinical-pill">
+                            <img src="assets/landing/0f7bd.svg" alt="" width="12" height="12">
+                            <span>CLINICAL CARE PORTAL</span>
                         </div>
+
+                        <h1 class="entrance-title">
+                            Hospital Management, <span class="title-accent">Designed for Care.</span>
+                        </h1>
+                        <p class="entrance-subtitle">
+                            Coordinate specialist rosters, 15-minute clinical consultation windows, exclusive patient reservations, and digital prescriptions from one unified workspace.
+                        </p>
 
                         <!-- Two High-Impact Action Tiles -->
                         <div class="portal-tiles-grid">
@@ -124,7 +114,7 @@
                                 </div>
                                 <div class="tile-body">
                                     <h2>Admin Login</h2>
-                                    <p>Executive control, departmental staffing rosters, doctor onboarding, and hospital operations.</p>
+                                    <p>Credentialed physician onboarding, department staffing, and hospital roster governance.</p>
                                 </div>
                                 <div class="tile-footer tile-footer-dark">
                                     <span>Authenticate Credentials</span>
@@ -144,7 +134,7 @@
                                 </div>
                                 <div class="tile-body">
                                     <h2>Patient &amp; Doctor Login</h2>
-                                    <p>Clinical consultations, 15-minute schedule publishing, specialist search, and slot booking.</p>
+                                    <p>Publish 15-minute slots, prescribe M·A·N tablet plans, or book open specialist visits.</p>
                                 </div>
                                 <div class="tile-footer tile-footer-light">
                                     <span>Access Health Suite</span>
@@ -180,6 +170,62 @@
                             </div>
                         </div>
                     </div>
+
+                    <!-- Right Column: Clinical Operations Showcase -->
+                    <aside class="hero-right-col" aria-label="Clinical Operations Summary">
+                        <div class="showcase-card">
+                            <div class="showcase-top-band">
+                                <div class="showcase-emblem-row">
+                                    <div class="portal-emblem-box">
+                                        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                            <rect x="2" y="2" width="20" height="20" rx="6" fill="#0f4c45"/>
+                                            <path d="M12 7v10M7 12h10" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
+                                        </svg>
+                                        <span class="emblem-verified-badge" aria-hidden="true">
+                                            <img src="assets/landing/de595.svg" alt="" width="8" height="6">
+                                        </span>
+                                    </div>
+                                    <div>
+                                        <div class="showcase-kicker">UNIFIED CLINICAL SUITE</div>
+                                        <div class="showcase-heading">Outpatient Care &amp; Rx</div>
+                                    </div>
+                                </div>
+                                <span class="showcase-live-badge"><span class="dot-green"></span>Live SQLite Sync</span>
+                            </div>
+
+                            <div class="showcase-metrics-stack">
+                                <div class="showcase-row">
+                                    <span class="showcase-step">01</span>
+                                    <div>
+                                        <strong>Precision 15-Minute Slots</strong>
+                                        <p>Doctors publish exact daily windows from <code>9:00 AM</code> to <code>6:00 PM</code> across 36 intervals.</p>
+                                    </div>
+                                </div>
+                                <div class="showcase-row">
+                                    <span class="showcase-step">02</span>
+                                    <div>
+                                        <strong>Atomic Conflict-Free Booking</strong>
+                                        <p>Dynamic specialty &amp; date filtering locks booked slots immediately so double-booking never occurs.</p>
+                                    </div>
+                                </div>
+                                <div class="showcase-row">
+                                    <span class="showcase-step">03</span>
+                                    <div>
+                                        <strong>Digital ( 1 0 1 ) Prescriptions</strong>
+                                        <p>Structured Morning, Afternoon, and Night tablet dosages sync straight to the patient dashboard.</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="showcase-rx-preview">
+                                <span class="showcase-rx-label">Sample Regimen Format</span>
+                                <div class="showcase-rx-row">
+                                    <span class="rx-code-pill">( 1 0 1 )</span>
+                                    <span class="showcase-rx-caption">Morning: 1 &middot; Afternoon: 0 &middot; Night: 1</span>
+                                </div>
+                            </div>
+                        </div>
+                    </aside>
                 </div>
 
                 <!-- Operational Banner -->
@@ -204,7 +250,7 @@
             <div class="landing-footer-inner">
                 <div class="footer-left">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                        <rect x="2" y="2" width="20" height="20" rx="6" fill="#00355f"/>
+                        <rect x="2" y="2" width="20" height="20" rx="6" fill="#0f4c45"/>
                         <path d="M12 7v10M7 12h10" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
                     </svg>
                     <span>&copy; 2026 Apex Health Systems. Accredited Tertiary Care.</span>
@@ -737,7 +783,7 @@
 
                             <button type="submit" class="btn-navy btn-h44 btn-full">
                                 <img src="assets/admin/ea25f.svg" alt="" width="17" height="12">
-                                <span>+ Add Doctor</span>
+                                <span>Add Doctor</span>
                             </button>
 
                             <div class="form-footnote">
@@ -901,7 +947,7 @@
                         <div class="col-3 slot-submit-col">
                             <button type="submit" class="btn-navy btn-h40 btn-rounded-lg btn-full">
                                 <img src="assets/doctor/8efda.svg" alt="" width="12" height="12">
-                                <span>+ Add Slot</span>
+                                <span>Add Slot</span>
                             </button>
                         </div>
                     </form>

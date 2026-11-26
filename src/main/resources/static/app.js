@@ -992,12 +992,12 @@
             wrap.classList.add("input-error-ring");
             inlineErr.classList.remove("hidden");
             statusLabel.textContent = "Mismatch alert";
-            statusLabel.style.color = "#ba1a1a";
+            statusLabel.style.color = "#b42318";
         } else {
             wrap.classList.remove("input-error-ring");
             inlineErr.classList.add("hidden");
             statusLabel.textContent = cpw.length > 0 && pw === cpw ? "Matched" : "Must match";
-            statusLabel.style.color = cpw.length > 0 && pw === cpw ? "#005723" : "";
+            statusLabel.style.color = cpw.length > 0 && pw === cpw ? "#0e6245" : "";
         }
     }
 
