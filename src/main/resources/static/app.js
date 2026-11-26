@@ -9,6 +9,9 @@
     let doctorSlotsCache = [];
     let activeDoctorFilter = "all";
     let cachedAvailableSlots = [];
+    let patientPrescriptionsCache = [];
+    let activeRxSlot = null;
+    const rxDose = { morning: 0, afternoon: 0, night: 0 };
 
     const views = {
         landing: document.getElementById("view-landing"),
@@ -483,7 +486,22 @@
             const tdPatient = document.createElement("td");
             if (slot.booked) {
                 const pName = slot.bookedByPatientName || "Registered Patient";
-                tdPatient.innerHTML = `<div class="patient-mini-cell"><span class="patient-mini-avatar">${escapeHtml(getInitials(pName))}</span><strong>${escapeHtml(pName)}</strong></div>`;
+                const wrap = document.createElement("div");
+                wrap.className = "patient-detail-with-rx";
+
+                const mini = document.createElement("div");
+                mini.className = "patient-mini-cell";
+                mini.innerHTML = `<span class="patient-mini-avatar">${escapeHtml(getInitials(pName))}</span><strong>${escapeHtml(pName)}</strong>`;
+
+                const rxBtn = document.createElement("button");
+                rxBtn.type = "button";
+                rxBtn.className = "btn-add-rx";
+                const rxCount = Number(slot.prescriptionCount || 0);
+                rxBtn.textContent = rxCount > 0 ? `+ Add Prescription (${rxCount})` : "+ Add Prescription";
+                rxBtn.addEventListener("click", () => openPrescriptionModal(slot));
+
+                wrap.append(mini, rxBtn);
+                tdPatient.appendChild(wrap);
             } else {
                 tdPatient.innerHTML = '<span class="awaiting-text">Awaiting Patient</span>';
             }
@@ -520,9 +538,107 @@
         }
     }
 
+    // ---------------- Doctor Prescription Modal ----------------
+    function resetRxDoseSteppers() {
+        rxDose.morning = 0;
+        rxDose.afternoon = 0;
+        rxDose.night = 0;
+        renderRxDoseSteppers();
+    }
+
+    function renderRxDoseSteppers() {
+        document.getElementById("rx-morning-val").textContent = String(rxDose.morning);
+        document.getElementById("rx-afternoon-val").textContent = String(rxDose.afternoon);
+        document.getElementById("rx-night-val").textContent = String(rxDose.night);
+
+        const formatText = `( ${rxDose.morning} ${rxDose.afternoon} ${rxDose.night} )`;
+        const preview = document.getElementById("rx-format-preview");
+        preview.innerHTML = `
+            <span>Schedule Format:</span>
+            <strong class="rx-code-pill">${escapeHtml(formatText)}</strong>
+            <span class="rx-format-explain">Morning: ${rxDose.morning} &middot; Afternoon: ${rxDose.afternoon} &middot; Night: ${rxDose.night}</span>
+        `;
+    }
+
+    async function openPrescriptionModal(slot) {
+        activeRxSlot = slot;
+        hideAlert(document.getElementById("rx-modal-alert"));
+        document.getElementById("form-add-prescription").reset();
+        resetRxDoseSteppers();
+
+        const patientName = slot.bookedByPatientName || "Registered Patient";
+        document.getElementById("rx-modal-patient-summary").innerHTML = `
+            <span>Patient: <strong>${escapeHtml(patientName)}</strong></span>
+            <span>Visit: <strong>${escapeHtml(formatDisplayDate(slot.slotDate))}</strong> &middot; ${escapeHtml(slot.timeSlot)}</span>
+        `;
+
+        document.getElementById("prescription-modal").classList.remove("hidden");
+        await loadSlotPrescriptions(slot.id);
+    }
+
+    async function loadSlotPrescriptions(slotId) {
+        const listEl = document.getElementById("rx-modal-list");
+        const emptyEl = document.getElementById("rx-modal-empty");
+        const countEl = document.getElementById("rx-modal-count");
+
+        const items = await apiRequest(`/api/doctor/slots/${slotId}/prescriptions`);
+        countEl.textContent = `${items.length} Tablet${items.length === 1 ? "" : "s"}`;
+
+        if (items.length === 0) {
+            listEl.innerHTML = "";
+            emptyEl.classList.remove("hidden");
+            return;
+        }
+
+        emptyEl.classList.add("hidden");
+        listEl.innerHTML = "";
+
+        items.forEach((rx) => {
+            const row = document.createElement("div");
+            row.className = "rx-list-item";
+
+            const main = document.createElement("div");
+            main.className = "rx-item-main";
+            main.innerHTML = `
+                <div class="rx-item-title-row">
+                    <span class="rx-med-name">${escapeHtml(rx.medicineName)}</span>
+                    <span class="rx-code-pill">( ${escapeHtml(rx.scheduleFormat)} )</span>
+                </div>
+                <div class="rx-schedule-pills">
+                    <span class="rx-slot-pill ${rx.morningCount > 0 ? "take" : "skip"}">Morning: ${rx.morningCount}</span>
+                    <span class="rx-slot-pill ${rx.afternoonCount > 0 ? "take" : "skip"}">Afternoon: ${rx.afternoonCount}</span>
+                    <span class="rx-slot-pill ${rx.nightCount > 0 ? "take" : "skip"}">Night: ${rx.nightCount}</span>
+                </div>
+                ${rx.notes ? `<div class="rx-meta-notes">Instructions: ${escapeHtml(rx.notes)}</div>` : ""}
+            `;
+
+            const delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.className = "btn-cancel-slot";
+            delBtn.textContent = "Remove";
+            delBtn.addEventListener("click", async () => {
+                const alertEl = document.getElementById("rx-modal-alert");
+                try {
+                    await apiRequest(`/api/doctor/prescriptions/${rx.id}`, { method: "DELETE" });
+                    showAlert(alertEl, `Removed ${rx.medicineName}.`, "success");
+                    await Promise.all([loadSlotPrescriptions(slotId), loadDoctorSlots()]);
+                } catch (err) {
+                    showAlert(alertEl, err.message, "error");
+                }
+            });
+
+            row.append(main, delBtn);
+            listEl.appendChild(row);
+        });
+    }
+
     // ---------------- Patient Dashboard ----------------
     async function initPatientDashboard() {
-        await Promise.all([loadPatientSpecializations(), loadPatientBookings()]);
+        await Promise.all([
+            loadPatientSpecializations(),
+            loadPatientPrescriptions(),
+        ]);
+        await loadPatientBookings();
     }
 
     async function loadPatientSpecializations(preserveSelection = false) {
@@ -726,6 +842,19 @@
 
             const actions = document.createElement("div");
             actions.className = "appt-actions";
+
+            const slotRxCount = patientPrescriptionsCache.filter((rx) => rx.slotId === b.id).length;
+            if (slotRxCount > 0) {
+                const rxBadgeBtn = document.createElement("button");
+                rxBadgeBtn.type = "button";
+                rxBadgeBtn.className = "btn-white-action";
+                rxBadgeBtn.textContent = `View Prescription (${slotRxCount})`;
+                rxBadgeBtn.addEventListener("click", () => {
+                    document.getElementById("patient-prescriptions-card").scrollIntoView({ behavior: "smooth" });
+                });
+                actions.appendChild(rxBadgeBtn);
+            }
+
             const slipBtn = document.createElement("button");
             slipBtn.type = "button";
             slipBtn.className = "btn-white-action";
@@ -734,6 +863,49 @@
             actions.appendChild(slipBtn);
 
             card.append(left, actions);
+            listEl.appendChild(card);
+        });
+    }
+
+    async function loadPatientPrescriptions() {
+        const listEl = document.getElementById("patient-rx-list");
+        const emptyEl = document.getElementById("patient-rx-empty");
+        const countEl = document.getElementById("patient-rx-count");
+
+        patientPrescriptionsCache = await apiRequest("/api/patient/prescriptions");
+        countEl.textContent = `${patientPrescriptionsCache.length} Prescribed`;
+
+        if (patientPrescriptionsCache.length === 0) {
+            listEl.innerHTML = "";
+            emptyEl.classList.remove("hidden");
+            return;
+        }
+
+        emptyEl.classList.add("hidden");
+        listEl.innerHTML = "";
+
+        patientPrescriptionsCache.forEach((rx) => {
+            const card = document.createElement("div");
+            card.className = "patient-rx-card";
+
+            card.innerHTML = `
+                <div class="rx-item-main">
+                    <div class="rx-item-title-row">
+                        <span class="rx-med-name">${escapeHtml(rx.medicineName)}</span>
+                        <span class="rx-code-pill">( ${escapeHtml(rx.scheduleFormat)} )</span>
+                    </div>
+                    <div class="rx-schedule-pills">
+                        <span class="rx-slot-pill ${rx.morningCount > 0 ? "take" : "skip"}">Morning: ${rx.morningCount}</span>
+                        <span class="rx-slot-pill ${rx.afternoonCount > 0 ? "take" : "skip"}">Afternoon: ${rx.afternoonCount}</span>
+                        <span class="rx-slot-pill ${rx.nightCount > 0 ? "take" : "skip"}">Night: ${rx.nightCount}</span>
+                    </div>
+                    ${rx.notes ? `<div class="rx-meta-notes">Instructions: ${escapeHtml(rx.notes)}</div>` : ""}
+                </div>
+                <div class="rx-card-right">
+                    <span class="rx-doctor-meta">Prescribed by ${escapeHtml(rx.doctorName)} (${escapeHtml(rx.specialization)})</span>
+                    <span class="rx-date-meta">${escapeHtml(formatDisplayDate(rx.slotDate))} &middot; ${escapeHtml(rx.timeSlot)}</span>
+                </div>
+            `;
             listEl.appendChild(card);
         });
     }
@@ -1092,7 +1264,64 @@
     document.getElementById("patient-time-slot").addEventListener("change", updateSelectedSlotPreview);
 
     document.getElementById("btn-patient-refresh").addEventListener("click", async () => {
-        await Promise.all([loadPatientSpecializations(true), loadPatientBookings()]);
+        await Promise.all([loadPatientSpecializations(true), loadPatientPrescriptions()]);
+        await loadPatientBookings();
+    });
+
+    // Doctor Prescription Modal Events
+    document.querySelectorAll("[data-dose]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            const period = btn.getAttribute("data-dose");
+            const delta = Number(btn.getAttribute("data-delta"));
+            rxDose[period] = Math.max(0, (rxDose[period] || 0) + delta);
+            renderRxDoseSteppers();
+        });
+    });
+
+    document.getElementById("form-add-prescription").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!activeRxSlot) return;
+
+        const alertEl = document.getElementById("rx-modal-alert");
+        hideAlert(alertEl);
+
+        const medicineName = document.getElementById("rx-medicine-name").value.trim();
+        const notes = document.getElementById("rx-notes").value.trim();
+
+        if (!medicineName) {
+            showAlert(alertEl, "Please enter a tablet or medicine name.", "error");
+            return;
+        }
+        if (rxDose.morning + rxDose.afternoon + rxDose.night === 0) {
+            showAlert(alertEl, "Click + to add at least one tablet dose (Morning, Afternoon, or Night).", "error");
+            return;
+        }
+
+        try {
+            const added = await apiRequest(`/api/doctor/slots/${activeRxSlot.id}/prescriptions`, {
+                method: "POST",
+                body: {
+                    medicineName,
+                    morningCount: rxDose.morning,
+                    afternoonCount: rxDose.afternoon,
+                    nightCount: rxDose.night,
+                    notes,
+                },
+            });
+            document.getElementById("form-add-prescription").reset();
+            resetRxDoseSteppers();
+            showAlert(alertEl, `Prescribed ${added.medicineName} (${added.scheduleFormat}) to patient.`, "success");
+            await Promise.all([loadSlotPrescriptions(activeRxSlot.id), loadDoctorSlots()]);
+        } catch (err) {
+            showAlert(alertEl, err.message, "error");
+        }
+    });
+
+    document.getElementById("btn-close-rx").addEventListener("click", () => {
+        document.getElementById("prescription-modal").classList.add("hidden");
+    });
+    document.getElementById("btn-done-rx").addEventListener("click", () => {
+        document.getElementById("prescription-modal").classList.add("hidden");
     });
 
     document.getElementById("form-patient-book").addEventListener("submit", async (e) => {

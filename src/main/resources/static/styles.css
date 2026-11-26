@@ -2897,6 +2897,286 @@ button, input, select {
     color: var(--text-secondary);
 }
 
+/* Doctor Add Prescription Button & Modal */
+.patient-detail-with-rx {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.btn-add-rx {
+    background: var(--blue-tint);
+    color: var(--navy-deep);
+    border: 1px solid rgba(0, 53, 95, 0.14);
+    border-radius: 8px;
+    padding: 5px 11px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.btn-add-rx:hover {
+    background: var(--navy-action);
+    color: #ffffff;
+}
+
+.rx-modal-card {
+    max-width: 620px;
+    max-height: 92vh;
+    overflow-y: auto;
+}
+
+.rx-header-pill {
+    background: var(--blue-pill);
+    color: var(--navy-deep);
+    border-radius: 9999px;
+    padding: 3px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.44px;
+    display: inline-block;
+}
+
+.rx-patient-banner {
+    background: var(--bg-soft);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 13px;
+    color: var(--text-secondary);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.rx-patient-banner strong {
+    color: var(--navy-deep);
+}
+
+.input-icon-wrap input.input-plain {
+    padding: 0 14px;
+}
+
+.rx-stepper-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.rx-stepper-card {
+    background: var(--bg-soft);
+    border: 1px solid var(--border-soft);
+    border-radius: 10px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.rx-period-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-slate);
+}
+
+.rx-stepper-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.rx-step-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    border: 1px solid rgba(0, 53, 95, 0.2);
+    background: #ffffff;
+    color: var(--navy-deep);
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    box-shadow: var(--shadow-sm);
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.rx-step-plus:hover {
+    background: var(--navy-action);
+    color: #ffffff;
+}
+
+.rx-step-minus:hover {
+    background: var(--red-bg);
+    color: var(--red-text);
+    border-color: rgba(186, 26, 26, 0.25);
+}
+
+.rx-step-value {
+    min-width: 24px;
+    text-align: center;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--navy-deep);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.rx-format-banner {
+    background: rgba(213, 227, 252, 0.45);
+    border-radius: 8px;
+    padding: 10px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.rx-code-pill {
+    background: var(--navy-deep);
+    color: #ffffff;
+    border-radius: 6px;
+    padding: 3px 10px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 14px;
+    letter-spacing: 0.5px;
+}
+
+.rx-format-explain {
+    font-size: 12px;
+    color: var(--text-slate);
+    font-weight: 500;
+}
+
+.rx-existing-section {
+    border-top: 1px solid var(--bg-soft);
+    padding-top: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.rx-existing-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.rx-existing-head h4 {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--navy-deep);
+}
+
+.rx-modal-list,
+.patient-rx-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.rx-list-item,
+.patient-rx-card {
+    background: var(--bg-soft);
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.rx-item-main {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.rx-item-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.rx-med-name {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.rx-schedule-pills {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.rx-slot-pill {
+    border-radius: 9999px;
+    padding: 3px 10px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.rx-slot-pill.take {
+    background: var(--green-tint);
+    color: var(--green-deep);
+}
+
+.rx-slot-pill.skip {
+    background: var(--border-soft);
+    color: var(--text-muted);
+}
+
+.rx-meta-notes {
+    font-size: 12px;
+    color: var(--text-slate);
+}
+
+.rx-card-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+}
+
+.rx-doctor-meta {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--navy-deep);
+}
+
+.rx-date-meta {
+    font-size: 11px;
+    color: var(--text-slate);
+}
+
+.rx-appt-pill {
+    background: var(--blue-tint);
+    color: var(--navy-deep);
+    border-radius: 9999px;
+    padding: 3px 10px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+@media (max-width: 640px) {
+    .rx-stepper-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
 /* Responsive Breakpoints */
 @media (max-width: 1080px) {
     .admin-workspace-grid,

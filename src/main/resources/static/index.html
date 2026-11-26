@@ -989,7 +989,7 @@
                     <div class="profile-duty-right">
                         <button type="button" id="btn-patient-refresh" class="btn-soft-gray">
                             <img src="assets/patient/26937.svg" alt="" width="14" height="14">
-                            <span>Refresh Slots</span>
+                            <span>Refresh</span>
                         </button>
                         <button type="button" class="btn-soft-gray btn-logout-red" data-logout>
                             <img src="assets/admin/25731.svg" alt="" width="12" height="12">
@@ -1116,8 +1116,126 @@
                         </span>
                     </div>
                 </div>
+
+                <!-- Patient Prescriptions Section -->
+                <div id="patient-prescriptions-card" class="panel-card">
+                    <div class="section-head-between">
+                        <div>
+                            <div class="head-dot-row">
+                                <span class="dot-navy-md"></span>
+                                <h2 class="section-heading-lg">My Prescriptions</h2>
+                            </div>
+                            <p class="head-sub">Prescribed tablets with Morning &bull; Afternoon &bull; Night schedule (e.g., 1 0 1)</p>
+                        </div>
+                        <div class="seg-tabs-sm">
+                            <span id="patient-rx-count" class="seg-tab active">0 Prescribed</span>
+                        </div>
+                    </div>
+
+                    <div id="patient-rx-empty" class="empty-state hidden">
+                        No prescriptions added yet. Once your doctor prescribes tablets for a booked visit, they will appear here automatically.
+                    </div>
+
+                    <div id="patient-rx-list" class="patient-rx-list"></div>
+                </div>
             </section>
         </main>
+    </div>
+
+    <!-- Modal: Doctor Add Prescription (Morning / Afternoon / Night 1 0 1) -->
+    <div id="prescription-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="rx-modal-title">
+        <div class="modal-card rx-modal-card">
+            <div class="modal-top-bar"></div>
+            <div class="modal-body">
+                <div class="modal-head">
+                    <div>
+                        <span class="rx-header-pill">E-PRESCRIPTION ORDER</span>
+                        <h3 id="rx-modal-title">Add Prescription</h3>
+                    </div>
+                    <button type="button" id="btn-close-rx" class="modal-close-btn" aria-label="Close">&times;</button>
+                </div>
+
+                <div id="rx-modal-patient-summary" class="rx-patient-banner"></div>
+                <div id="rx-modal-alert" class="clinical-alert hidden" role="alert"></div>
+
+                <form id="form-add-prescription" class="clinical-form" novalidate>
+                    <div class="field-block">
+                        <div class="field-label-row">
+                            <label for="rx-medicine-name">Tablet / Medicine Name</label>
+                            <span class="field-req">*Required</span>
+                        </div>
+                        <div class="input-icon-wrap input-soft">
+                            <input id="rx-medicine-name" type="text" class="input-plain" placeholder="e.g., Paracetamol 500mg, Cetirizine 10mg" required>
+                        </div>
+                    </div>
+
+                    <div class="field-block">
+                        <div class="field-label-row">
+                            <label>Dosage Schedule (Morning &bull; Afternoon &bull; Night)</label>
+                            <span class="field-meta-navy">1 = Take tablet &middot; 0 = No tablet</span>
+                        </div>
+                        <div class="rx-stepper-grid">
+                            <div class="rx-stepper-card">
+                                <span class="rx-period-label">1st &middot; Morning</span>
+                                <div class="rx-stepper-controls">
+                                    <button type="button" id="btn-morning-minus" class="rx-step-btn rx-step-minus" data-dose="morning" data-delta="-1" aria-label="Decrease morning tablets">-</button>
+                                    <span id="rx-morning-val" class="rx-step-value">0</span>
+                                    <button type="button" id="btn-morning-plus" class="rx-step-btn rx-step-plus" data-dose="morning" data-delta="1" aria-label="Add morning tablet">+</button>
+                                </div>
+                            </div>
+                            <div class="rx-stepper-card">
+                                <span class="rx-period-label">2nd &middot; Afternoon</span>
+                                <div class="rx-stepper-controls">
+                                    <button type="button" id="btn-afternoon-minus" class="rx-step-btn rx-step-minus" data-dose="afternoon" data-delta="-1" aria-label="Decrease afternoon tablets">-</button>
+                                    <span id="rx-afternoon-val" class="rx-step-value">0</span>
+                                    <button type="button" id="btn-afternoon-plus" class="rx-step-btn rx-step-plus" data-dose="afternoon" data-delta="1" aria-label="Add afternoon tablet">+</button>
+                                </div>
+                            </div>
+                            <div class="rx-stepper-card">
+                                <span class="rx-period-label">3rd &middot; Night</span>
+                                <div class="rx-stepper-controls">
+                                    <button type="button" id="btn-night-minus" class="rx-step-btn rx-step-minus" data-dose="night" data-delta="-1" aria-label="Decrease night tablets">-</button>
+                                    <span id="rx-night-val" class="rx-step-value">0</span>
+                                    <button type="button" id="btn-night-plus" class="rx-step-btn rx-step-plus" data-dose="night" data-delta="1" aria-label="Add night tablet">+</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="rx-format-preview" class="rx-format-banner">
+                            <span>Schedule Format:</span>
+                            <strong class="rx-code-pill">( 0 0 0 )</strong>
+                            <span class="rx-format-explain">Morning: 0 &middot; Afternoon: 0 &middot; Night: 0</span>
+                        </div>
+                    </div>
+
+                    <div class="field-block">
+                        <div class="field-label-row">
+                            <label for="rx-notes">Instructions / Duration (Optional)</label>
+                            <span class="field-meta">e.g., After food &middot; 5 days</span>
+                        </div>
+                        <div class="input-icon-wrap input-soft">
+                            <input id="rx-notes" type="text" class="input-plain" placeholder="Optional instructions for the patient">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-navy btn-h44 btn-full">
+                        <span>+ Add Tablet to Prescription</span>
+                    </button>
+                </form>
+
+                <div class="rx-existing-section">
+                    <div class="rx-existing-head">
+                        <h4>Prescribed Tablets for This Visit</h4>
+                        <span id="rx-modal-count" class="count-pill-soft">0 Tablets</span>
+                    </div>
+                    <div id="rx-modal-empty" class="empty-state hidden">No tablets prescribed for this patient yet.</div>
+                    <div id="rx-modal-list" class="rx-modal-list"></div>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" id="btn-done-rx" class="btn-soft-gray">Done</button>
+                </div>
+            </div>
+        </div>
     </div>
 
     <!-- Modal: Booking Confirmation Slip / Receipt (Inspired by Figma Screen 9) -->
