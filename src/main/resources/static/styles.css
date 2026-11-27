@@ -2592,6 +2592,10 @@ code {
     gap: 10px;
 }
 
+.table-card-footer.table-card-footer-end {
+    justify-content: flex-end;
+}
+
 .footer-btn-group {
     display: flex;
     gap: 8px;
