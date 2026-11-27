@@ -1,9 +1,20 @@
-# Gradle build & wrapper cache
+# Gradle build, cache & generated archives
 .gradle/
 build/
+out/
+*.class
+*.jar
+*.war
+*.ear
 !gradle/wrapper/gradle-wrapper.jar
 
-# IDE files
+# JVM crash & profiler dumps
+*.hprof
+hs_err_pid*
+replay_pid*
+hsperfdata_*
+
+# IDE & editor files
 .idea/
 *.iml
 *.ipr
@@ -13,14 +24,27 @@ build/
 .classpath
 .project
 bin/
+*.swp
+*.swo
+*~
+
+# Local environment & Spring Boot overrides
+.env
+.env.*
+application-local.properties
+application-local.yml
+application-local.yaml
 
 # Local SQLite database runtime files & logs
 *.db
 *.db-shm
 *.db-wal
 *.db-journal
+*.sqlite
+*.sqlite3
 *.log
 
 # OS temporary files
 .DS_Store
 Thumbs.db
+desktop.ini
