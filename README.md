@@ -1,4 +1,4 @@
-# Hospital Management System (Apex Health)
+# Hospital Management System (Apex Health Care)
 
 A full-stack **Hospital Management System** built with **Java 25**, **Spring Boot 4.1.3**, **Gradle 9.5.0**, **SQLite**, and a responsive vanilla **HTML / CSS / JavaScript** frontend.
 
