@@ -2796,15 +2796,6 @@ code {
     background: var(--blue-tint);
 }
 
-.campus-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--navy-deep);
-}
-
 .empty-state {
     background: var(--bg-ivory);
     border: 1px dashed var(--border-soft);
